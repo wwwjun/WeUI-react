@@ -47,5 +47,9 @@
 }
 
 .ax-datepicker__panel {
+  /* 浮层面板需自带底色与边框（.ax-floating 不提供外观），与其他浮层组件一致 */
   padding: var(--space-md);
+  background: var(--color-surface);
+  border: var(--border-thin) solid var(--color-border);
+  border-radius: var(--radius-lg);
 }
