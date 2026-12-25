@@ -8,9 +8,11 @@
 
 .ax-steps__item {
   position: relative;
+  /* 水平：节点在上、文字在下，连接线只走节点行，不穿过文字 */
   display: flex;
+  flex-direction: column;
   align-items: flex-start;
-  gap: var(--space-xs);
+  gap: var(--space-2xs);
   flex: 1 1 0;
   min-width: 0;
 }
@@ -49,7 +51,7 @@
 
 .ax-steps__text {
   min-width: 0;
-  padding-top: var(--space-2xs);
+  padding-right: var(--space-sm);
 }
 
 .ax-steps__title {
@@ -96,7 +98,7 @@
   color: var(--color-danger);
 }
 
-/* 纵向：超过 4 步或显式指定；连接线转到节点下方 */
+/* 纵向：超过 4 步或显式指定；item 恢复横排（节点左、文字右），连接线转到节点下方 */
 .ax-steps--vertical {
   flex-direction: column;
   gap: var(--space-sm);
@@ -104,6 +106,14 @@
 
 .ax-steps--vertical .ax-steps__item {
   flex: none;
+  flex-direction: row;
+  align-items: flex-start;
+  gap: var(--space-xs);
+}
+
+.ax-steps--vertical .ax-steps__text {
+  padding-top: var(--space-2xs);
+  padding-right: 0;
 }
 
 .ax-steps--vertical .ax-steps__item:not(:last-child)::after {
