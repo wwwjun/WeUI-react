@@ -82,4 +82,26 @@ describe("Tree", () => {
     await userEvent.click(screen.getByText("禁用卷"));
     expect(onSelect).not.toHaveBeenCalled();
   });
+
+  it("全选父级不误判半选；勾满子级自动点亮父级", async () => {
+    render(<Tree data={data} checkable defaultExpandedKeys={["song", "four"]} />);
+    // 勾「范宽」「郭熙」「四家」（联动李唐/马远）→「宋代」子树全勾，自动点亮为全选
+    await userEvent.click(screen.getByRole("checkbox", { name: "勾选 范宽" }));
+    await userEvent.click(screen.getByRole("checkbox", { name: "勾选 郭熙" }));
+    const four = screen.getByRole("checkbox", { name: "勾选 四家" });
+    await userEvent.click(four);
+    expect(four).toHaveAttribute("aria-checked", "true");
+    const song = screen.getByRole("checkbox", { name: "勾选 宋代" });
+    expect(song).toHaveAttribute("aria-checked", "true");
+    expect(song).not.toHaveClass("ax-tree__checkbox--half");
+    // 「元代」独立叶子未勾，不受兄弟分支影响
+    expect(screen.getByRole("checkbox", { name: "勾选 元代" })).toHaveAttribute("aria-checked", "false");
+  });
+
+  it("受控传入父级 key 等价于其全部叶子勾选", () => {
+    render(<Tree data={data} checkable defaultExpandedKeys={["song", "four"]} defaultCheckedKeys={["four"]} />);
+    expect(screen.getByRole("checkbox", { name: "勾选 四家" })).toHaveAttribute("aria-checked", "true");
+    expect(screen.getByRole("checkbox", { name: "勾选 李唐" })).toHaveAttribute("aria-checked", "true");
+    expect(screen.getByRole("checkbox", { name: "勾选 宋代" })).toHaveAttribute("aria-checked", "mixed");
+  });
 });

@@ -33,30 +33,63 @@ interface FlatNode {
   expanded: boolean;
 }
 
-/** 半选集合：有子勾选但未全勾的父级 key */
-function computeHalfChecked(data: TreeNode[], checked: Set<string>): Set<string> {
+/**
+ * 勾选三态推导：叶子以 checked 集为准；父级「全选 = 子树叶子全勾」「半选 = 部分勾」。
+ * 归一化：父级 key 出现在集合中视作其全部叶子勾选。
+ */
+interface CheckStates {
+  /** 叶子勾选集合（归一化后） */
+  leafChecked: Set<string>;
+  /** 全选父级 key 集合 */
+  allChecked: Set<string>;
+  /** 半选父级 key 集合 */
+  half: Set<string>;
+}
+
+function computeCheckStates(data: TreeNode[], raw: Set<string>): CheckStates {
+  const leafChecked = new Set<string>();
+  const allChecked = new Set<string>();
   const half = new Set<string>();
-  const walk = (nodes: TreeNode[]): { total: number; checked: number } => {
+  const collectLeaves = (node: TreeNode, out: Set<string>) => {
+    if (node.children?.length) for (const c of node.children) collectLeaves(c, out);
+    else out.add(node.key);
+  };
+  const walk = (nodes: TreeNode[]) => {
+    for (const node of nodes) {
+      if (node.children?.length) {
+        if (raw.has(node.key)) collectLeaves(node, leafChecked);
+        else walk(node.children);
+      } else if (raw.has(node.key)) {
+        leafChecked.add(node.key);
+      }
+    }
+  };
+  walk(data);
+  const walkStates = (nodes: TreeNode[]): { total: number; checked: number } => {
     let total = 0;
     let checkedCount = 0;
     for (const node of nodes) {
       if (node.children?.length) {
-        const sub = walk(node.children);
+        const sub = walkStates(node.children);
+        if (sub.total > 0 && sub.checked === sub.total) allChecked.add(node.key);
+        else if (sub.checked > 0) half.add(node.key);
         total += sub.total;
         checkedCount += sub.checked;
-        if (sub.checked > 0 && sub.checked < sub.total) half.add(node.key);
       } else {
         total += 1;
-        if (checked.has(node.key)) checkedCount += 1;
+        if (leafChecked.has(node.key)) checkedCount += 1;
       }
-    }
-    if (nodes.length && checkedCount > 0 && checkedCount < total) {
-      for (const node of nodes) if (node.children?.length) half.add(node.key);
     }
     return { total, checked: checkedCount };
   };
-  walk(data);
-  return half;
+  walkStates(data);
+  return { leafChecked, allChecked, half };
+}
+
+/** 收集节点子树内全部叶子 key（勾选联动用） */
+function collectLeavesOf(node: TreeNode, out: string[]) {
+  if (node.children?.length) for (const c of node.children) collectLeavesOf(c, out);
+  else out.push(node.key);
 }
 
 /**
@@ -85,7 +118,8 @@ export function Tree(props: TreeProps) {
   const selected = selectedProp !== undefined ? selectedProp : innerSelected;
   const checked = checkedProp !== undefined ? new Set(checkedProp) : innerChecked;
   const expanded = expandedProp !== undefined ? new Set(expandedProp) : innerExpanded;
-  const halfChecked = useMemo(() => computeHalfChecked(data, checked), [data, checked]);
+  const checkStates = useMemo(() => computeCheckStates(data, checked), [data, checked]);
+  const { leafChecked, allChecked, half: halfChecked } = checkStates;
 
   const setSelected = (key: string) => {
     if (selectedProp === undefined) setInnerSelected(key);
@@ -117,7 +151,7 @@ export function Tree(props: TreeProps) {
     return out;
   }, [data, expanded]);
 
-  /** 收集节点自身 + 全部后代（勾选联动用） */
+  /** 收集节点自身 + 全部后代 key（展开输出用） */
   const collectAll = (nodes: TreeNode[], acc: Set<string>) => {
     for (const node of nodes) {
       acc.add(node.key);
@@ -137,16 +171,30 @@ export function Tree(props: TreeProps) {
     return null;
   };
 
+  /** 全量展开输出：叶子勾选集 + 全选父级，供受控消费方直接回传 */
+  const emitChecked = (leaves: Set<string>): Set<string> => {
+    const full = new Set(leaves);
+    for (const key of computeCheckStates(data, leaves).allChecked) full.add(key);
+    return full;
+  };
+
   const toggleCheck = (node: TreeNode) => {
     if (node.disabled) return;
-    const next = new Set(checked);
-    const subtree = collectAll([node], new Set<string>());
-    const allChecked = [...subtree].every((k) => checked.has(k));
-    for (const k of subtree) {
-      if (allChecked) next.delete(k);
-      else next.add(k);
+    const leaves = new Set(leafChecked);
+    if (node.children?.length) {
+      const subtreeLeaves: string[] = [];
+      collectLeavesOf(node, subtreeLeaves);
+      const allOn = subtreeLeaves.every((k) => leaves.has(k));
+      for (const k of subtreeLeaves) {
+        if (allOn) leaves.delete(k);
+        else leaves.add(k);
+      }
+    } else if (leaves.has(node.key)) {
+      leaves.delete(node.key);
+    } else {
+      leaves.add(node.key);
     }
-    setChecked(next);
+    setChecked(emitChecked(leaves));
   };
 
   const handleKeyDown = (event: ReactKeyboardEvent<HTMLUListElement>) => {
@@ -157,7 +205,8 @@ export function Tree(props: TreeProps) {
     const current = flat[index]!;
     const focusBy = (i: number) => {
       const clamped = Math.max(0, Math.min(flat.length - 1, i));
-      document.querySelector<HTMLElement>(`[data-tree-key="${flat[clamped]!.node.key}"]`)?.focus();
+      // 焦点漫游只在本棵树内进行，避免多棵树同页时跨树跳焦点
+      event.currentTarget.querySelector<HTMLElement>(`[data-tree-key="${flat[clamped]!.node.key}"]`)?.focus();
     };
     if (event.key === "ArrowDown") {
       event.preventDefault();
@@ -185,10 +234,8 @@ export function Tree(props: TreeProps) {
     <ul role="tree" className={cx("ax-tree", className)} onKeyDown={handleKeyDown}>
       {flat.map(({ node, depth, hasChildren, expanded: nodeExpanded }) => {
         const isSelected = selected === node.key;
-        const isChecked = checkable && (node.children?.length
-          ? flat.some(() => [...collectAll([node], new Set<string>())].every((k) => checked.has(k)))
-          : checked.has(node.key));
-        const isHalf = checkable && halfChecked.has(node.key);
+        const isChecked = checkable && (node.children?.length ? allChecked.has(node.key) : leafChecked.has(node.key));
+        const isHalf = checkable && !isChecked && halfChecked.has(node.key);
         return (
           <li
             key={node.key}
