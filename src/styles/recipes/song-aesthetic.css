@@ -100,7 +100,8 @@
 
   /* Card：内边距 20 / 32 / 48；标题 18；封面 16:9；操作行上边 1px、文字 12px */
   --card-pad-sm: var(--space-md);
-  --card-pad-md: var(--space-lg);
+  /* md 从 32 收紧为 24：标题上方空旷（对齐 antd 24）；sm/lg 保持阶梯 20/48 */
+  --card-pad-md: 24px;
   --card-pad-lg: var(--space-xl);
   --card-cover-ratio: 16 / 9;
   --card-action-gap: var(--space-md);

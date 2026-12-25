@@ -56,6 +56,29 @@ describe("Card", () => {
     expect(screen.queryByText("第四个")).toBeNull();
   });
 
+  it("extra 渲染在标题行右侧容器内；仅 extra 无标题时也有标题行", () => {
+    render(
+      <Card extra={<a href="#e">查看全部</a>}>正文</Card>,
+    );
+    const extra = screen.getByText("查看全部").closest(".ax-card__extra")!;
+    expect(extra.parentElement).toHaveClass("ax-card__head");
+    expect(extra.parentElement!.querySelector(".ax-card__title")).toBeNull();
+  });
+
+  it("actionsLayout 映射到对应布局类；默认 start 不加类", () => {
+    render(
+      <div>
+        <Card actions={[<button key="1" type="button">甲</button>]}>一</Card>
+        <Card actions={[<button key="1" type="button">乙</button>]} actionsLayout="between">二</Card>
+        <Card actions={[<button key="1" type="button">丙</button>]} actionsLayout="equal">三</Card>
+      </div>,
+    );
+    const [s, b, e] = ["甲", "乙", "丙"].map((t) => screen.getByText(t).closest(".ax-card__actions")!);
+    expect(s).not.toHaveClass("ax-card__actions--between");
+    expect(b).toHaveClass("ax-card__actions--between");
+    expect(e).toHaveClass("ax-card__actions--equal");
+  });
+
   it("整卡可点：提供 button role、可聚焦，点击与回车 / 空格触发", async () => {
     const onClick = vi.fn();
     render(<Card onClick={onClick}>可点卡片</Card>);

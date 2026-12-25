@@ -41,6 +41,20 @@
   padding: var(--card-pad-lg);
 }
 
+/* 标题行：标题 + extra 两端对齐；仅标题时退化为普通块 */
+.ax-card__head {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: var(--space-sm);
+}
+
+.ax-card__extra {
+  flex: 0 0 auto;
+  font-size: var(--text-xs);
+  color: var(--color-text-muted);
+}
+
 .ax-card__title {
   margin: 0;
   font-family: var(--font-heading);
@@ -65,6 +79,30 @@
   border-top: var(--border-thin) solid var(--color-border);
   font-size: var(--text-xs);
   flex-shrink: 0;
+}
+
+/* between：两端对齐（首尾贴边） */
+.ax-card__actions--between {
+  justify-content: space-between;
+}
+
+/* equal：均分 + 1px 竖线分隔（antd 风格），项内自撑高度 */
+.ax-card__actions--equal {
+  gap: 0;
+  padding: 0;
+  align-items: stretch;
+}
+
+.ax-card__actions--equal > span {
+  flex: 1 1 0;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: var(--space-xs) 0;
+}
+
+.ax-card__actions--equal > span + span {
+  border-left: var(--border-thin) solid var(--color-border);
 }
 
 /* 整卡可点：悬停描边加深作为第二信号，并提供焦点环 */

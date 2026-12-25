@@ -1,7 +1,7 @@
 import {
   Avatar, AvatarGroup, Badge, Card, Alert, Empty, List, Accordion,
   Steps, Progress, Skeleton, Statistic, Timeline, Descriptions, Result,
-  Button, Tag, Paragraph, Kbd,
+  Button, Tag, Paragraph, Kbd, Text,
 } from "../../src/index";
 import type { DocEntry } from "../types";
 
@@ -133,15 +133,50 @@ const card: DocEntry = {
         </div>
       ),
     },
+    {
+      title: "标题行 extra 与操作行布局",
+      description: "extra 放标题行右侧；actionsLayout 支持 start（左对齐）/ between（两端）/ equal（均分带竖线分隔）。",
+      code: `<Card\n  title="溪山行旅"\n  extra={<Link href="#n">北宋</Link>}\n  actionsLayout="equal"\n  actions={[\n    <Button size="sm" variant="ghost">收藏</Button>,\n    <Button size="sm" variant="ghost">分享</Button>,\n    <Button size="sm">查看</Button>,\n  ]}\n>\n  <Paragraph size="sm">传范宽作，绢本，墨笔。</Paragraph>\n</Card>\n\n<Card\n  title="雪景寒林"\n  actionsLayout="between"\n  actions={[/* … */]}\n>\n  …\n</Card>`,
+      render: () => (
+        <div style={{ display: "grid", gridTemplateColumns: "repeat(2, minmax(0, 1fr))", gap: "var(--space-md)", width: "100%", maxWidth: 640 }}>
+          <Card
+            title="溪山行旅"
+            extra={<Text size="xs" type="muted">北宋</Text>}
+            actionsLayout="equal"
+            actions={[
+              <Button key="a" size="sm" variant="ghost">收藏</Button>,
+              <Button key="b" size="sm" variant="ghost">分享</Button>,
+              <Button key="c" size="sm">查看</Button>,
+            ]}
+          >
+            <Paragraph size="sm">传范宽作，绢本，墨笔。</Paragraph>
+          </Card>
+          <Card
+            title="雪景寒林"
+            extra={<Text size="xs" type="muted">馆藏</Text>}
+            actionsLayout="between"
+            actions={[
+              <Button key="a" size="sm" variant="ghost">收藏</Button>,
+              <Button key="b" size="sm">查看</Button>,
+            ]}
+          >
+            <Paragraph size="sm">传范宽作，绢本，设色。</Paragraph>
+          </Card>
+        </div>
+      ),
+      block: true,
+    },
   ],
   api: [
     {
       section: "CardProps",
       rows: [
         { name: "title", type: "ReactNode", description: "标题：宋体 18" },
+        { name: "extra", type: "ReactNode", description: "标题行右侧内容（链接 / 辅助文字），与标题两端对齐" },
         { name: "cover", type: "ReactNode", description: "封面：顶部 16:9 通栏（img / 图形皆可）" },
-        { name: "pad", type: '"sm" | "md" | "lg"', default: '"md"', description: "内边距档位：sm 20 / md 32 / lg 48" },
+        { name: "pad", type: '"sm" | "md" | "lg"', default: '"md"', description: "内边距档位：sm 20 / md 24 / lg 48" },
         { name: "actions", type: "ReactNode[]", description: "操作行：1px 上边 + 12px 文字按钮，最多 3 个" },
+        { name: "actionsLayout", type: '"start" | "between" | "equal"', default: '"start"', description: "操作行布局：左对齐 / 两端对齐 / 均分带 1px 竖线分隔" },
         { name: "onClick", type: "(event) => void", description: "整卡可点：hover 提示可交互，提供焦点样式与 button role + Enter/Space 触发" },
       ],
     },
