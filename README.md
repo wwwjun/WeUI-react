@@ -5,6 +5,20 @@
 
 本仓库自 [WeUI-skill](https://github.com/wwwjun/WeUI-skill)（平台中立的 UI 设计规范包）迁出独立维护：组件实现、测试与构建在此仓库，设计规范（`styles/<风格>/style.md` + `references/components.md`）仍在规范包内。
 
+## 在线文档
+
+组件库配套文档站（antd 风格：介绍 / 快速上手 / 主题定制 / 组件总览 / 每个组件的实时示例与 API 表）：
+
+- **GitHub Pages**：https://wwwjun.github.io/WeUI-react/ （推送 main 后由 `.github/workflows/docs.yml` 自动构建部署，也可手动触发 workflow_dispatch）
+- WorkBuddy 内发布的镜像地址见发布记录
+
+```bash
+npm run docs        # 本地开发（http://localhost:5173）
+npm run docs:build  # 构建到 docs/dist/
+```
+
+源码在 `docs/`：`pages/` 是指南页，`content/` 是按类别组织的组件文档（`basic` / `layout` / `display` / `navigation` / `overlay` / `form` / `complex` / `misc`），演示直接引用 `src/` 组件源码实时渲染。线上地址见发布记录（`docs/dist` 静态部署）。
+
 ## 安装与用法
 
 包名 `@weui-skill/react`（尚未发布到 npm，可在仓库内开发与构建）。组件不自带样式，需要引入组件样式和一份主题文件；深浅切换只需在 `<html>` 上改 `data-theme`：

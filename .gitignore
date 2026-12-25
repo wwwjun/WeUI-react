@@ -1,5 +1,8 @@
 .DS_Store
 node_modules/
 dist/
+# WorkBuddy 工作区数据，不属于仓库
+.workbuddy/
+.wbapp_*.genie
 # 由 scripts/build-themes.mjs 从 tokens/*/theme.css + recipes 生成，不手改
 src/styles/themes/*.css

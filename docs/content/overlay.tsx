@@ -1,0 +1,360 @@
+import { useState } from "react";
+import {
+  Dropdown, Tooltip, Popover, Popconfirm, Select, Modal, Drawer,
+  Toast, Notification, Button, Paragraph,
+} from "../../src/index";
+import type { DocEntry } from "../types";
+
+const options = [
+  { value: "shan", label: "山水画" },
+  { value: "hua", label: "花鸟册" },
+  { value: "ren", label: "人物卷" },
+  { value: "mo", label: "墨竹" },
+];
+
+const dropdown: DocEntry = {
+  id: "dropdown",
+  title: "Dropdown",
+  subtitle: "下拉菜单",
+  description: "点击触发器展开的锚点菜单：role=menu + 上下键漫游；危险项 1px 线隔离；elevation-lg 投影。",
+  demos: [
+    {
+      title: "基本用法",
+      code: `<Dropdown\n  trigger={<Button>更多操作</Button>}\n  items={[\n    { key: "share", label: "分享" },\n    { key: "rename", label: "重命名" },\n    { key: "del", label: "删除", danger: true },\n  ]}\n/>`,
+      render: () => (
+        <Dropdown
+          trigger={<Button>更多操作</Button>}
+          items={[
+            { key: "share", label: "分享" },
+            { key: "rename", label: "重命名" },
+            { key: "del", label: "删除", danger: true },
+          ]}
+        />
+      ),
+    },
+  ],
+  api: [
+    {
+      section: "DropdownProps",
+      rows: [
+        { name: "items", type: "DropdownItem[]", required: true, description: "菜单项" },
+        { name: "trigger", type: "ReactElement", required: true, description: "触发器：单一元素，打开状态与点击事件自动注入" },
+        { name: "open / defaultOpen", type: "boolean", description: "受控 / 非受控打开状态" },
+        { name: "onOpenChange", type: "(open: boolean) => void", description: "打开状态变化回调" },
+        { name: "onSelect", type: "(key: string) => void", description: "选中某项（disabled 不触发）；选中后自动关闭" },
+        { name: "placement", type: "Floating 支持的位置", default: '"bottom-start"', description: "首选位置；放不下自动翻转 / 贴边收齐" },
+      ],
+    },
+    {
+      section: "DropdownItem",
+      rows: [
+        { name: "key", type: "string", required: true, description: "唯一键" },
+        { name: "label", type: "ReactNode", required: true, description: "菜单项文字" },
+        { name: "icon", type: "ReactNode", description: "前置 16px 线描图标" },
+        { name: "danger", type: "boolean", description: "危险操作（删除等）：danger 文字色 + 上方 1px 隔离线" },
+        { name: "disabled", type: "boolean", description: "禁用项" },
+      ],
+    },
+  ],
+};
+
+const tooltip: DocEntry = {
+  id: "tooltip",
+  title: "Tooltip",
+  subtitle: "提示",
+  description: "墨色底 + 底部 4px 箭头的悬停提示；悬停 / 聚焦显示，关闭时不抢焦点。",
+  demos: [
+    {
+      title: "基本用法",
+      code: `<Tooltip title="装裱术语：以薄纸托画心">\n  <Button variant="ghost">悬停提示</Button>\n</Tooltip>`,
+      render: () => (
+        <Tooltip title="装裱术语：以薄纸托画心">
+          <Button variant="ghost">悬停提示</Button>
+        </Tooltip>
+      ),
+    },
+  ],
+  api: [
+    {
+      section: "TooltipProps",
+      rows: [
+        { name: "title", type: "ReactNode", required: true, description: "提示文案" },
+        { name: "children", type: "ReactNode", required: true, description: "触发器；纯文本时包一层可聚焦的触发器元素" },
+        { name: "placement", type: "Floating 支持的位置", default: '"top-center"', description: "首选位置（箭头在提示底部）" },
+      ],
+    },
+  ],
+};
+
+const popover: DocEntry = {
+  id: "popover",
+  title: "Popover",
+  subtitle: "气泡卡片",
+  description: "点击触发、可带标题的锚点面板；无 title 时建议传 ariaLabel。",
+  demos: [
+    {
+      title: "基本用法",
+      code: `<Popover trigger={<Button variant="ghost">说明</Button>} title="装裱说明" content="以宋锦包边，四角加护。" />`,
+      render: () => (
+        <Popover trigger={<Button variant="ghost">说明</Button>} title="装裱说明" content="以宋锦包边，四角加护。" />
+      ),
+    },
+  ],
+  api: [
+    {
+      section: "PopoverProps",
+      rows: [
+        { name: "content", type: "ReactNode", required: true, description: "面板内容" },
+        { name: "title", type: "ReactNode", description: "面板标题，可选；有 title 时 aria-labelledby 关联，无 title 时用 ariaLabel" },
+        { name: "trigger", type: "ReactNode", required: true, description: "触发器：单一元素，点击切换打开状态" },
+        { name: "open / defaultOpen", type: "boolean", description: "受控 / 非受控打开状态" },
+        { name: "onOpenChange", type: "(open: boolean) => void", description: "打开状态变化回调" },
+        { name: "placement", type: "Floating 支持的位置", default: '"bottom-start"', description: "首选位置" },
+        { name: "ariaLabel", type: "string", description: "面板的可访问名称（无 title 时建议提供）" },
+      ],
+    },
+  ],
+};
+
+const popconfirm: DocEntry = {
+  id: "popconfirm",
+  title: "Popconfirm",
+  subtitle: "气泡确认",
+  description: "轻量二次确认：默认焦点在取消；danger 变体确认按钮转危险形态。",
+  demos: [
+    {
+      title: "危险确认",
+      code: `<Popconfirm trigger={<Button variant="danger">删除画卷</Button>}\n  title="确定删除？" description="删除后不可恢复。"\n  danger onConfirm={() => {}} />`,
+      render: () => (
+        <Popconfirm
+          trigger={<Button variant="danger">删除画卷</Button>}
+          title="确定删除？"
+          description="删除后不可恢复。"
+          danger
+          onConfirm={() => undefined}
+        />
+      ),
+    },
+  ],
+  api: [
+    {
+      section: "PopconfirmProps",
+      rows: [
+        { name: "title", type: "ReactNode", required: true, description: "标题：确认问句" },
+        { name: "description", type: "ReactNode", description: "补充说明，可选" },
+        { name: "trigger", type: "ReactNode", required: true, description: "触发器：单一元素，点击打开确认面板" },
+        { name: "okText / cancelText", type: "string", description: "确认 / 取消按钮文字" },
+        { name: "danger", type: "boolean", default: "false", description: "危险确认：确认按钮转 danger 形态" },
+        { name: "open / defaultOpen", type: "boolean", description: "受控 / 非受控打开状态" },
+        { name: "onOpenChange", type: "(open: boolean) => void", description: "打开状态变化回调" },
+        { name: "onConfirm / onCancel", type: "() => void", description: "确认 / 取消回调" },
+        { name: "placement", type: "Floating 支持的位置", description: "首选位置" },
+      ],
+    },
+  ],
+};
+
+const select: DocEntry = {
+  id: "select",
+  title: "Select",
+  subtitle: "选择器",
+  description: "下划线触发器 + 箭头 180° 旋转；单 / 多选；多选回显弱化标签可移除，>3 折叠 +N；matchWidth。",
+  demos: [
+    {
+      title: "单选与多选",
+      code: `<Select options={options} defaultValue={["shan"]} label="画类" />\n<Select options={options} multiple defaultValue={["shan", "hua"]} label="多选" />`,
+      render: () => (
+        <>
+          <Select options={options} defaultValue={["shan"]} label="画类" />
+          <Select options={options} multiple defaultValue={["shan", "hua"]} label="多选" />
+        </>
+      ),
+    },
+  ],
+  api: [
+    {
+      section: "SelectProps",
+      rows: [
+        { name: "options", type: "SelectOption[]", required: true, description: "选项数据" },
+        { name: "value / defaultValue", type: "string[]", description: "选中值；内部统一为数组（单选时长度 ≤ 1）" },
+        { name: "onChange", type: "(value: string[]) => void", description: "选中值变化回调" },
+        { name: "multiple", type: "boolean", default: "false", description: "多选：面板保持打开，回显弱化标签可移除，>3 折叠 +N" },
+        { name: "placeholder", type: "string", description: "占位文字" },
+        { name: "disabled", type: "boolean", description: "禁用" },
+        { name: "label", type: "string", description: "标签在上" },
+      ],
+    },
+    {
+      section: "SelectOption",
+      rows: [
+        { name: "value", type: "string", required: true, description: "选项值" },
+        { name: "label", type: "ReactNode", required: true, description: "选项文字" },
+        { name: "disabled", type: "boolean", description: "禁用选项" },
+      ],
+    },
+  ],
+};
+
+function ModalDemo() {
+  const [open, setOpen] = useState(false);
+  const [confirm, setConfirm] = useState(false);
+  return (
+    <>
+      <Button onClick={() => setOpen(true)}>打开对话框</Button>
+      <Button variant="ghost" onClick={() => setConfirm(true)}>确认形态</Button>
+      <Modal open={open} title="题跋考证" footer={<Button onClick={() => setOpen(false)}>关闭</Button>} onCancel={() => setOpen(false)}>
+        <Paragraph>此卷经明人重裱，原签已失。</Paragraph>
+      </Modal>
+      <Modal open={confirm} title="删除画卷？" confirm danger okText="删除" onOk={() => setConfirm(false)} onCancel={() => setConfirm(false)}>
+        <Paragraph>删除后不可恢复。</Paragraph>
+      </Modal>
+    </>
+  );
+}
+
+const modal: DocEntry = {
+  id: "modal",
+  title: "Modal",
+  subtitle: "对话框",
+  description: "480 宽模态层：遮罩 scrim、滚动锁、焦点锁与 Esc；确认形态带 24px 圆形「？」徽章。",
+  demos: [
+    {
+      title: "普通与确认形态",
+      description: "Esc / 遮罩点击 / 关闭按钮三路径都会走 onCancel。",
+      code: `<Modal open={open} title="题跋考证" footer={…} onCancel={…}>\n  <Paragraph>此卷经明人重裱，原签已失。</Paragraph>\n</Modal>\n<Modal open={confirm} title="删除画卷？" confirm danger okText="删除" … />`,
+      render: () => <ModalDemo />,
+    },
+  ],
+  api: [
+    {
+      section: "ModalProps",
+      rows: [
+        { name: "open", type: "boolean", required: true, description: "受控显示" },
+        { name: "title", type: "ReactNode", description: "标题" },
+        { name: "confirm", type: "boolean", default: "false", description: "确认形态：标题前置 24px 圆形「？」徽章，底部固定确认/取消两按钮" },
+        { name: "danger", type: "boolean", default: "false", description: "危险确认：徽章与确认按钮转 danger" },
+        { name: "okText / cancelText", type: "string", description: "确认 / 取消按钮文字" },
+        { name: "onOk", type: "() => void", description: "确认回调" },
+        { name: "onCancel", type: "() => void", description: "取消回调（Esc / 遮罩点击也走取消）" },
+        { name: "footer", type: "ReactNode", description: "底部操作插槽（非确认形态）" },
+        { name: "width", type: "number | string", default: "480", description: "面板宽度，≤ 480" },
+        { name: "closeOnScrim", type: "boolean", default: "true", description: "点击遮罩关闭" },
+      ],
+    },
+  ],
+};
+
+function DrawerDemo() {
+  const [open, setOpen] = useState(false);
+  return (
+    <>
+      <Button onClick={() => setOpen(true)}>打开侧栏</Button>
+      <Drawer open={open} title="画卷清单" onClose={() => setOpen(false)} footer={<Button variant="primary" onClick={() => setOpen(false)}>完成</Button>}>
+        <Paragraph>共 12 卷，其中 3 卷待修复。</Paragraph>
+      </Drawer>
+    </>
+  );
+}
+
+const drawer: DocEntry = {
+  id: "drawer",
+  title: "Drawer",
+  subtitle: "抽屉",
+  description: "400 宽侧滑面板：left / right 双向；非贴边侧 2px 圆角；关闭按钮 / Esc / 遮罩三路径。",
+  demos: [
+    {
+      title: "基本用法",
+      code: `<Drawer open={open} title="画卷清单" onClose={…} footer={…}>\n  <Paragraph>共 12 卷，其中 3 卷待修复。</Paragraph>\n</Drawer>`,
+      render: () => <DrawerDemo />,
+    },
+  ],
+  api: [
+    {
+      section: "DrawerProps",
+      rows: [
+        { name: "open", type: "boolean", required: true, description: "受控显示" },
+        { name: "title", type: "ReactNode", description: "标题" },
+        { name: "children", type: "ReactNode", description: "内容" },
+        { name: "onClose", type: "() => void", required: true, description: "关闭回调（关闭按钮 / Esc / 遮罩三路径）" },
+        { name: "footer", type: "ReactNode", description: "底部操作插槽" },
+        { name: "placement", type: '"left" | "right"', default: '"right"', description: "侧滑方向" },
+        { name: "closeOnScrim", type: "boolean", default: "true", description: "点击遮罩关闭" },
+      ],
+    },
+  ],
+};
+
+function ToastDemo() {
+  const [open, setOpen] = useState(false);
+  return (
+    <>
+      <Button onClick={() => setOpen(true)}>显示提示</Button>
+      {open && <Toast defaultOpen content="已保存到草稿箱" onOpenChange={() => setOpen(false)} />}
+    </>
+  );
+}
+
+const toast: DocEntry = {
+  id: "toast",
+  title: "Toast",
+  subtitle: "轻提示",
+  description: "底部居中的轻反馈：4s 自动消失、只做透明度过渡、role=status 播报，不遮挡操作。",
+  demos: [
+    {
+      title: "基本用法",
+      code: `<Button onClick={() => setOpen(true)}>显示提示</Button>\n{open && <Toast defaultOpen content="已保存到草稿箱" onOpenChange={…} />}`,
+      render: () => <ToastDemo />,
+    },
+  ],
+  api: [
+    {
+      section: "ToastProps",
+      rows: [
+        { name: "content", type: "ReactNode", required: true, description: "提示内容" },
+        { name: "open / defaultOpen", type: "boolean", description: "受控 / 非受控显示" },
+        { name: "onOpenChange", type: "(open: boolean) => void", description: "显示状态变化回调" },
+        { name: "duration", type: "number", default: "4000", description: "自动消失毫秒数" },
+      ],
+    },
+  ],
+};
+
+const notification: DocEntry = {
+  id: "notification",
+  title: "Notification",
+  subtitle: "通知",
+  description: "右上角共享堆叠容器（#ax-notification-stack）：360 宽、状态圆点并入标题行，8s 或手动关闭。",
+  demos: [
+    {
+      title: "基本用法",
+      code: `<Notification defaultOpen title="画卷已生成" content="点击查看详情。" />`,
+      render: () => <Notification defaultOpen title="画卷已生成" content="点击查看详情。" />,
+    },
+  ],
+  api: [
+    {
+      section: "NotificationProps",
+      rows: [
+        { name: "title", type: "ReactNode", required: true, description: "标题（状态圆点并入标题行）" },
+        { name: "content", type: "ReactNode", description: "内容" },
+        { name: "type", type: '"success" | "danger"', default: '"success"', description: "状态圆点颜色" },
+        { name: "open / defaultOpen", type: "boolean", description: "受控 / 非受控显示" },
+        { name: "onOpenChange", type: "(open: boolean) => void", description: "显示状态变化回调" },
+        { name: "duration", type: "number", default: "8000", description: "自动关闭毫秒数" },
+        { name: "onClose", type: "() => void", description: "关闭回调" },
+      ],
+    },
+  ],
+};
+
+export const overlayDocs: Record<string, DocEntry> = {
+  dropdown,
+  tooltip,
+  popover,
+  popconfirm,
+  select,
+  modal,
+  drawer,
+  toast,
+  notification,
+};

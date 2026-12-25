@@ -1,0 +1,28 @@
+<!doctype html>
+<html lang="zh-CN">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>WeUI React · 宋代美学 React 组件库</title>
+    <script async src="https://cdn.jsdelivr.net/npm/@tencent-ai/workbuddy-analytics@latest/lib/analytics.global.js"></script>
+    <script>
+      // 在 React 挂载前定好深浅，避免闪烁：已设置 → localStorage → 系统偏好
+      (function () {
+        try {
+          var key = "weui-theme";
+          var attr = "data-theme";
+          var stored = localStorage.getItem(key);
+          var mode =
+            document.documentElement.getAttribute(attr) ||
+            (stored === "light" || stored === "dark" ? stored : null) ||
+            (window.matchMedia("(prefers-color-scheme: dark)").matches ? "dark" : "light");
+          document.documentElement.setAttribute(attr, mode);
+        } catch (e) {}
+      })();
+    </script>
+  </head>
+  <body>
+    <div id="root"></div>
+    <script type="module" src="./main.tsx"></script>
+  </body>
+</html>

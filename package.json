@@ -32,6 +32,8 @@
     "prebuild": "npm run themes",
     "pretest": "npm run themes",
     "dev": "vite",
+    "docs": "vite --config docs/vite.config.ts",
+    "docs:build": "vite build --config docs/vite.config.ts",
     "build": "vite build && tsc -p tsconfig.build.json && node scripts/check-exports.mjs",
     "test": "vitest run",
     "test:watch": "vitest",
