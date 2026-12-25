@@ -34,10 +34,6 @@ jobs:
           node-version: 22
           cache: npm
       - run: npm ci
-      - name: 启用 GitHub Pages（已启用则为幂等操作）
-        uses: actions/configure-pages@v5
-        with:
-          enablement: true
       - name: 生成主题文件（已 gitignore，须先于构建生成）
         run: npm run themes
       - name: 构建文档站
