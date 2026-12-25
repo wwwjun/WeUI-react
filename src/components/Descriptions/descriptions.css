@@ -19,6 +19,7 @@
 
 .ax-descriptions__label {
   font-size: var(--text-xs);
+  line-height: var(--leading-normal);
   color: var(--color-text-muted);
   overflow-wrap: break-word;
 }

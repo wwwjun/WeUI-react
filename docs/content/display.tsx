@@ -93,12 +93,11 @@ const card: DocEntry = {
   demos: [
     {
       title: "基本用法",
-      code: `<Card title="雪景寒林" cover="/cover.png" actions={[\n  <Button size="sm" variant="ghost">收藏</Button>,\n  <Button size="sm">查看</Button>,\n]}>\n  <Paragraph size="sm">传范宽作，绢本，设色。</Paragraph>\n</Card>`,
+      code: `<Card title="雪景寒林" actions={[\n  <Button size="sm" variant="ghost">收藏</Button>,\n  <Button size="sm">查看</Button>,\n]}>\n  <Paragraph size="sm">传范宽作，绢本，设色。</Paragraph>\n</Card>`,
       render: () => (
-        <div style={{ width: 280 }}>
+        <div style={{ width: 320 }}>
           <Card
             title="雪景寒林"
-            cover="/missing-cover.png"
             actions={[
               <Button key="a" size="sm" variant="ghost">收藏</Button>,
               <Button key="b" size="sm">查看</Button>,
@@ -109,13 +108,38 @@ const card: DocEntry = {
         </div>
       ),
     },
+    {
+      title: "带封面",
+      description: "cover 接受任意 ReactNode（img / 图形皆可），顶部 16:9 通栏展示。",
+      code: `<Card\n  title="溪山行旅"\n  cover={<img src="cover.png" alt="溪山行旅" />}  // 任意 ReactNode：顶部 16:9 通栏\n  actions={[\n    <Button size="sm" variant="ghost">收藏</Button>,\n    <Button size="sm">查看</Button>,\n  ]}\n>\n  <Paragraph size="sm">传范宽作，绢本，墨笔。</Paragraph>\n</Card>`,
+      render: () => (
+        <div style={{ width: 320 }}>
+          <Card
+            title="溪山行旅"
+            cover={
+              <svg viewBox="0 0 320 180" style={{ display: "block", width: "100%", height: "100%" }} aria-hidden="true">
+                <rect width="320" height="180" fill="var(--color-surface-muted)" />
+                <path d="M0 132 L64 76 L112 118 L168 52 L236 112 L320 84 L320 180 L0 180 Z" fill="var(--color-border-strong)" opacity="0.4" />
+                <path d="M36 180 L104 108 L168 158 L224 96 L320 146 L320 180 Z" fill="var(--color-border-strong)" opacity="0.75" />
+              </svg>
+            }
+            actions={[
+              <Button key="a" size="sm" variant="ghost">收藏</Button>,
+              <Button key="b" size="sm">查看</Button>,
+            ]}
+          >
+            <Paragraph size="sm">传范宽作，绢本，墨笔。</Paragraph>
+          </Card>
+        </div>
+      ),
+    },
   ],
   api: [
     {
       section: "CardProps",
       rows: [
         { name: "title", type: "ReactNode", description: "标题：宋体 18" },
-        { name: "cover", type: "ReactNode", description: "封面：顶部 16:9 通栏" },
+        { name: "cover", type: "ReactNode", description: "封面：顶部 16:9 通栏（img / 图形皆可）" },
         { name: "pad", type: '"sm" | "md" | "lg"', default: '"md"', description: "内边距档位：sm 20 / md 32 / lg 48" },
         { name: "actions", type: "ReactNode[]", description: "操作行：1px 上边 + 12px 文字按钮，最多 3 个" },
         { name: "onClick", type: "(event) => void", description: "整卡可点：hover 提示可交互，提供焦点样式与 button role + Enter/Space 触发" },
@@ -533,7 +557,7 @@ const descriptions: DocEntry = {
       title: "普通与带边框",
       code: `<Descriptions bordered title="画作档案" items={[\n  { key: "author", label: "作者", value: "范宽" },\n  { key: "dynasty", label: "朝代", value: "北宋" },\n  { key: "medium", label: "材质", value: "绢本水墨" },\n]} />`,
       render: () => (
-        <div style={{ width: "100%", maxWidth: 480 }}>
+        <div style={{ width: "100%", maxWidth: 560 }}>
           <Descriptions
             bordered
             title="画作档案"
