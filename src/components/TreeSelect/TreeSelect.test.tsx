@@ -48,4 +48,12 @@ describe("TreeSelect", () => {
     fireEvent.keyDown(tree, { key: "Escape" });
     expect(trigger).toHaveAttribute("aria-expanded", "false");
   });
+
+  it("受控深层选中：面板打开即展开祖先链并高亮选中项", async () => {
+    render(<TreeSelect data={data} value="fan" />);
+    await userEvent.click(screen.getByRole("button"));
+    // 祖先「宋代」已展开，树内「范宽」立即可见且高亮（触发器上另有同名文案）
+    const row = document.querySelector("[role='tree'] .ax-tree__row--selected")!;
+    expect(row).toHaveTextContent("范宽");
+  });
 });

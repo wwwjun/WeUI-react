@@ -66,6 +66,20 @@ describe("Cascader", () => {
     expect(screen.queryByRole("treeitem", { name: /子项/ })).toBeNull();
     expect(onChange).not.toHaveBeenCalled();
   });
+
+  it("有子级的项 aria-expanded=true；右键聚焦新列首项", async () => {
+    render(<Cascader options={options} />);
+    await userEvent.click(screen.getByRole("button", { name: /请选择/ }));
+    const song = screen.getByRole("treeitem", { name: /宋代/ });
+    expect(song).toHaveAttribute("aria-expanded", "true");
+    expect(screen.getByRole("treeitem", { name: /元代/ })).not.toHaveAttribute("aria-expanded");
+    song.focus();
+    fireEvent_key(song, "ArrowRight");
+    // 新列打开后焦点落到首项「北宋」
+    expect(document.activeElement).toBe(
+      document.querySelector("[data-cascader-depth='1'][data-cascader-key='northern']"),
+    );
+  });
 });
 
 function fireEvent_key(el: HTMLElement, key: string) {

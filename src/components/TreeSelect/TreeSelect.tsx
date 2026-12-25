@@ -47,6 +47,21 @@ export function TreeSelect(props: TreeSelectProps) {
     return { label: path[path.length - 1]!.title, path: path.map((n) => n.title) };
   };
 
+  /** 选中节点的祖先链（含自身）：面板每次打开重挂 Tree，需展开整条路径才能回显选中项 */
+  const ancestorKeysOf = (key: string): string[] => {
+    const walk = (nodes: TreeNode[], trail: string[]): string[] | null => {
+      for (const node of nodes) {
+        if (node.key === key) return [...trail, node.key];
+        if (node.children?.length) {
+          const found = walk(node.children, [...trail, node.key]);
+          if (found) return found;
+        }
+      }
+      return null;
+    };
+    return walk(data, []) ?? [];
+  };
+
   const shown = value ? labelOf(value) : null;
 
   return (
@@ -88,7 +103,7 @@ export function TreeSelect(props: TreeSelectProps) {
         <Tree
           data={data}
           selectedKey={value}
-          defaultExpandedKeys={value ? [value] : []}
+          defaultExpandedKeys={value ? ancestorKeysOf(value) : []}
           onSelect={(key) => {
             setInner(key);
             onChange?.(key);

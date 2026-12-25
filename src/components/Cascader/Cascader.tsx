@@ -1,4 +1,5 @@
 import { useId, useState, type KeyboardEvent as ReactKeyboardEvent } from "react";
+import { flushSync } from "react-dom";
 import { cx } from "../../utils";
 import { Icon } from "../Icon/Icon";
 import { Floating } from "../_floating";
@@ -77,25 +78,27 @@ export function Cascader(props: CascaderProps) {
     onChange?.(key, path.map((n) => n.title));
   };
 
-  const pick = (option: CascaderOption, depth: number) => {
-    if (option.disabled) return;
+  const pick = (option: CascaderOption, depth: number): Column[] => {
+    if (option.disabled) return columns;
     const next = columns.slice(0, depth + 1).map((col, i) => (i === depth ? { ...col, activeKey: option.key } : col));
     if (option.children?.length) {
-      next.push({ options: option.children, activeKey: null });
-      setColumns(next);
-    } else {
-      // 叶子：沿各列 activeKey 走出整条路径
-      const path: CascaderOption[] = [];
-      let pool: CascaderOption[] = options;
-      for (let i = 0; i <= depth; i += 1) {
-        const key = i === depth ? option.key : next[i]!.activeKey;
-        const node = pool.find((o) => o.key === key)!;
-        path.push(node);
-        pool = node.children ?? [];
-      }
-      setValue(option.key, path);
-      setOpen(false);
+      const withChild = [...next, { options: option.children, activeKey: null }];
+      // 键盘路径需要聚焦新列，必须同步提交 DOM 后再找目标
+      flushSync(() => setColumns(withChild));
+      return withChild;
     }
+    // 叶子：沿各列 activeKey 走出整条路径
+    const path: CascaderOption[] = [];
+    let pool: CascaderOption[] = options;
+    for (let i = 0; i <= depth; i += 1) {
+      const key = i === depth ? option.key : next[i]!.activeKey;
+      const node = pool.find((o) => o.key === key)!;
+      path.push(node);
+      pool = node.children ?? [];
+    }
+    setValue(option.key, path);
+    setOpen(false);
+    return next;
   };
 
   const handleKeyDown = (event: ReactKeyboardEvent<HTMLDivElement>) => {
@@ -104,8 +107,9 @@ export function Cascader(props: CascaderProps) {
     const depth = Number(target.getAttribute("data-cascader-depth"));
     const column = columns[depth];
     const index = column!.options.findIndex((o) => o.key === target.getAttribute("data-cascader-key"));
+    // 焦点移动只在本级联面板内进行，避免多实例 key 碰撞时跨面板跳焦点
     const focusIn = (d: number, key: string) => {
-      document.querySelector<HTMLElement>(`[data-cascader-key="${key}"][data-cascader-depth="${d}"]`)?.focus();
+      event.currentTarget.querySelector<HTMLElement>(`[data-cascader-key="${key}"][data-cascader-depth="${d}"]`)?.focus();
     };
     if (event.key === "ArrowDown") {
       event.preventDefault();
@@ -117,11 +121,13 @@ export function Cascader(props: CascaderProps) {
       focusIn(depth, next.key);
     } else if (event.key === "ArrowRight") {
       event.preventDefault();
-      // 右键：进入当前项子级（或已选路径的下一列）
+      // 右键：进入当前项子级，聚焦新列首项（pick 返回的最新列状态）
       const current = column!.options[index]!;
-      if (current.children?.length) pick(current, depth);
-      const deeper = columns[depth + 1];
-      if (deeper && deeper.activeKey) focusIn(depth + 1, deeper.activeKey);
+      let focusCols = columns;
+      if (current.children?.length) focusCols = pick(current, depth);
+      const deeper = focusCols[depth + 1];
+      const target = deeper?.activeKey ?? deeper?.options[0]?.key;
+      if (target) focusIn(depth + 1, target);
     } else if (event.key === "ArrowLeft") {
       event.preventDefault();
       if (depth > 0) {
@@ -155,7 +161,7 @@ export function Cascader(props: CascaderProps) {
             placeholder
           )}
         </span>
-        <Icon name="right" size="sm" aria-hidden="true" />
+        <Icon name="down" size="sm" aria-hidden="true" />
       </button>
       <Floating
         open={open}
@@ -178,7 +184,7 @@ export function Cascader(props: CascaderProps) {
                     type="button"
                     role="treeitem"
                     aria-level={depth + 1}
-                    aria-expanded={option.children?.length ? undefined : undefined}
+                    aria-expanded={option.children?.length ? "true" : undefined}
                     data-cascader-key={option.key}
                     data-cascader-depth={depth}
                     tabIndex={0}
