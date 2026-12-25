@@ -353,6 +353,31 @@ const toast: DocEntry = {
   ],
 };
 
+function NotificationDemo() {
+  const [key, setKey] = useState(0);
+  const [type, setType] = useState<"success" | "danger">("success");
+  const show = (t: "success" | "danger") => {
+    setType(t);
+    setKey((k) => k + 1);
+  };
+  return (
+    <div style={{ display: "flex", gap: "var(--space-sm)", flexWrap: "wrap" }}>
+      <Button variant="ghost" onClick={() => show("success")}>成功通知</Button>
+      <Button variant="danger" onClick={() => show("danger")}>错误通知</Button>
+      {key > 0 && (
+        <Notification
+          key={key}
+          defaultOpen
+          type={type}
+          title={type === "success" ? "画卷已生成" : "生成失败"}
+          content={type === "success" ? "点击查看详情。" : "网络超时，请稍后重试。"}
+          duration={5000}
+        />
+      )}
+    </div>
+  );
+}
+
 const notification: DocEntry = {
   id: "notification",
   title: "Notification",
@@ -361,8 +386,9 @@ const notification: DocEntry = {
   demos: [
     {
       title: "基本用法",
-      code: `<Notification defaultOpen title="画卷已生成" content="点击查看详情。" />`,
-      render: () => <Notification defaultOpen title="画卷已生成" content="点击查看详情。" />,
+      description: "点击按钮在右上角弹出通知；多次点击可堆叠。",
+      code: `<Notification\n  defaultOpen\n  type="success"\n  title="画卷已生成"\n  content="点击查看详情。"\n  duration={5000}\n/>`,
+      render: () => <NotificationDemo />,
     },
   ],
   api: [
