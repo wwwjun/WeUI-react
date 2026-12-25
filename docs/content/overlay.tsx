@@ -294,16 +294,47 @@ function ToastDemo() {
   );
 }
 
+function ToastAdvancedDemo() {
+  const [key, setKey] = useState(0);
+  const show = () => setKey((k) => k + 1);
+  return (
+    <div style={{ display: "flex", gap: "var(--space-sm)", flexWrap: "wrap" }}>
+      <Button variant="ghost" onClick={show}>顶部提示</Button>
+      <Button variant="ghost" onClick={show}>屏幕正中</Button>
+      <Button variant="ghost" onClick={show}>不自动消失</Button>
+      {key > 0 && (
+        <Toast
+          key={key}
+          defaultOpen
+          closable
+          duration={key % 3 === 0 ? 0 : 3000}
+          position={key % 3 === 1 ? "top" : key % 3 === 2 ? "center" : "bottom"}
+          offset={key % 3 === 1 ? 24 : undefined}
+          content={key % 3 === 0 ? "常驻提示：点击右侧 × 关闭" : "三千年读史，不外功名利禄"}
+          onOpenChange={() => {}}
+        />
+      )}
+    </div>
+  );
+}
+
 const toast: DocEntry = {
   id: "toast",
   title: "Toast",
   subtitle: "轻提示",
-  description: "底部居中的轻反馈：4s 自动消失、只做透明度过渡、role=status 播报，不遮挡操作。",
+  description:
+    "轻反馈浮层：支持位置（顶部 / 底部 / 屏幕正中）与偏移、duration=0 常驻不消失、closable 关闭按钮；只做透明度过渡、role=status 播报。",
   demos: [
     {
       title: "基本用法",
       code: `<Button onClick={() => setOpen(true)}>显示提示</Button>\n{open && <Toast defaultOpen content="已保存到草稿箱" onOpenChange={…} />}`,
       render: () => <ToastDemo />,
+    },
+    {
+      title: "位置、偏移与常驻",
+      description: "三个按钮分别演示顶部（offset 24）/ 屏幕正中 / duration=0 不自动消失（配合 closable 手动关闭）。",
+      code: `<Toast position="top" offset={24} content="顶部提示" defaultOpen />\n<Toast position="center" content="屏幕正中" defaultOpen />\n<Toast duration={0} closable content="常驻提示：点击右侧 × 关闭" defaultOpen />`,
+      render: () => <ToastAdvancedDemo />,
     },
   ],
   api: [
@@ -313,7 +344,10 @@ const toast: DocEntry = {
         { name: "content", type: "ReactNode", required: true, description: "提示内容" },
         { name: "open / defaultOpen", type: "boolean", description: "受控 / 非受控显示" },
         { name: "onOpenChange", type: "(open: boolean) => void", description: "显示状态变化回调" },
-        { name: "duration", type: "number", default: "4000", description: "自动消失毫秒数" },
+        { name: "duration", type: "number", default: "4000", description: "自动消失毫秒数；0 表示不自动消失（配合 closable 手动关闭）" },
+        { name: "position", type: '"bottom" | "top" | "center"', default: '"bottom"', description: "出现位置：底部居中 / 顶部居中 / 屏幕正中" },
+        { name: "offset", type: "number | string", description: "距对应屏幕边缘的偏移（数字按 px；center 时忽略），默认主题 space-lg" },
+        { name: "closable", type: "boolean", default: "false", description: "显示右侧关闭按钮（aria-label=关闭）" },
       ],
     },
   ],

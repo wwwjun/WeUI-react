@@ -6,6 +6,9 @@
   left: 50%;
   transform: translateX(-50%);
   box-sizing: border-box;
+  display: flex;
+  align-items: center;
+  gap: var(--space-sm);
   max-width: calc(100vw - var(--space-lg) * 2);
   padding: var(--space-xs) var(--space-md);
   background: var(--color-surface);
@@ -15,6 +18,40 @@
   font-size: var(--text-sm);
   color: var(--color-text);
   animation: ax-toast-in var(--motion-base) var(--ease);
+}
+
+/* 位置变体：top 顶部居中 / center 屏幕正中（offset 经内联样式写入对应边，center 忽略） */
+.ax-toast--top {
+  bottom: auto;
+  top: var(--space-lg);
+}
+
+.ax-toast--center {
+  bottom: auto;
+  top: 50%;
+  transform: translate(-50%, -50%);
+}
+
+/* 关闭按钮：无边框文字钮，悬停转 action 色 */
+.ax-toast__close {
+  appearance: none;
+  border: 0;
+  background: none;
+  padding: 0;
+  flex-shrink: 0;
+  color: var(--color-text-muted);
+  font-size: var(--text-md);
+  line-height: 1;
+  cursor: pointer;
+}
+
+.ax-toast__close:hover {
+  color: var(--color-action);
+}
+
+.ax-toast__close:focus-visible {
+  outline: var(--focus-ring);
+  outline-offset: 2px;
 }
 
 /* 进入只做透明度，不做位移 */

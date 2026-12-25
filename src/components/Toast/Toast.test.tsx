@@ -38,4 +38,37 @@ describe("Toast", () => {
     });
     expect(onOpenChange).toHaveBeenLastCalledWith(false, true);
   });
+
+  it("duration=0 不自动消失", async () => {
+    vi.useFakeTimers();
+    const onOpenChange = vi.fn();
+    render(<Toast defaultOpen duration={0} content="常驻" onOpenChange={onOpenChange} />);
+    act(() => {
+      vi.advanceTimersByTime(10000);
+    });
+    expect(onOpenChange).not.toHaveBeenCalled();
+    expect(screen.getByRole("status")).toBeInTheDocument();
+  });
+
+  it("closable：关闭按钮点击后关闭并回触 onOpenChange(false)", async () => {
+    const onOpenChange = vi.fn();
+    render(<Toast defaultOpen closable content="可关闭" onOpenChange={onOpenChange} />);
+    const close = screen.getByRole("button", { name: "关闭" });
+    act(() => {
+      close.click();
+    });
+    expect(onOpenChange).toHaveBeenLastCalledWith(false, true);
+    expect(screen.queryByRole("status")).toBeNull();
+  });
+
+  it("position 与 offset：top 变体类 + 偏移写入对应边内联样式", () => {
+    const { unmount } = render(<Toast open position="top" offset={24} content="顶部" />);
+    const el = screen.getByRole("status");
+    expect(el).toHaveClass("ax-toast--top");
+    expect(el.style.top).toBe("24px");
+    unmount();
+    // bottom 偏移写入 bottom；center 不写偏移
+    render(<Toast open position="bottom" offset="16px" content="底部" />);
+    expect(screen.getByRole("status").style.bottom).toBe("16px");
+  });
 });
