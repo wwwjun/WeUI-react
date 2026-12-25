@@ -5,6 +5,22 @@ const cell = (label: string) => (
   <div style={{ background: "var(--color-surface-muted)", padding: "var(--space-sm)", textAlign: "center", fontSize: "var(--text-sm)" }}>{label}</div>
 );
 
+const menuItem = (label: string, active = false) => (
+  <span
+    style={
+      active
+        ? { fontSize: "var(--text-sm)", fontWeight: "var(--weight-medium)", color: "var(--color-action)" }
+        : { fontSize: "var(--text-sm)", color: "var(--color-text-muted)" }
+    }
+  >
+    {label}
+  </span>
+);
+
+const mutedLine = { fontSize: "var(--text-sm)", color: "var(--color-text-muted)", lineHeight: "var(--leading-normal)", maxWidth: "46em" } as const;
+
+const frame = { border: "var(--border-thin) solid var(--color-border)", borderRadius: "var(--radius-lg)", overflow: "hidden", background: "var(--color-surface)" } as const;
+
 const space: DocEntry = {
   id: "space",
   title: "Space",
@@ -89,16 +105,111 @@ const layout: DocEntry = {
   description: "Header / Sider / Content / Footer 四个分区；子级含 Sider 时自动切换为横向骨架。",
   demos: [
     {
-      title: "经典骨架",
-      code: `<Layout>\n  <Layout.Header>画库</Layout.Header>\n  <Layout>\n    <Layout.Sider>筛选</Layout.Sider>\n    <Layout.Content>内容</Layout.Content>\n  </Layout>\n</Layout>`,
+      title: "经典骨架（含侧栏）",
+      description: "Header / Sider / Content / Footer；子级含 Sider 时自动切换为横向骨架，窄屏侧栏回到内容上方。",
+      code: `<Layout>\n  <Layout.Header>页头：站名 + 导航</Layout.Header>\n  <Layout>\n    <Layout.Sider>侧栏：筛选菜单</Layout.Sider>\n    <Layout.Content>内容区</Layout.Content>\n  </Layout>\n  <Layout.Footer>页脚</Layout.Footer>\n</Layout>`,
       render: () => (
-        <div style={{ width: "100%", border: "var(--border-thin) solid var(--color-border)", minHeight: 160 }}>
-          <Layout>
-            <Layout.Header>画库</Layout.Header>
+        <div style={{ ...frame, width: "100%" }}>
+          <Layout style={{ minHeight: 320 }}>
+            <Layout.Header
+              style={{
+                display: "flex",
+                alignItems: "center",
+                justifyContent: "space-between",
+                padding: "0 var(--space-lg)",
+                minHeight: 52,
+                borderBottom: "var(--border-thin) solid var(--color-border)",
+              }}
+            >
+              <span style={{ fontFamily: "var(--font-heading)", fontSize: "var(--text-md)", fontWeight: "var(--weight-medium)", letterSpacing: "0.08em" }}>
+                画库
+              </span>
+              <Space size="md" split="·">
+                <Text size="sm" type="muted">馆藏</Text>
+                <Text size="sm" type="muted">展讯</Text>
+                <Text size="sm" type="muted">考据</Text>
+              </Space>
+            </Layout.Header>
             <Layout>
-              <Layout.Sider>筛选</Layout.Sider>
-              <Layout.Content>内容</Layout.Content>
+              <Layout.Sider
+                style={{
+                  flex: "0 0 148px",
+                  padding: "var(--space-md) var(--space-md)",
+                  background: "var(--color-surface-muted)",
+                }}
+              >
+                <Space direction="vertical" size="sm">
+                  {menuItem("全部", true)}
+                  {menuItem("山水")}
+                  {menuItem("花鸟")}
+                  {menuItem("人物")}
+                  {menuItem("书法")}
+                </Space>
+              </Layout.Sider>
+              <Layout.Content style={{ padding: "var(--space-lg)" }}>
+                <div style={{ marginBottom: "var(--space-xs)", fontFamily: "var(--font-heading)", fontSize: "var(--text-md)", fontWeight: "var(--weight-medium)" }}>
+                  宋人山水十二景
+                </div>
+                <div style={mutedLine}>
+                  佚名，绢本设色。此卷分十二段，写江南四季晨昏之景，笔墨温润。
+                </div>
+                <Row gutter="md">
+                  <Col span={6}>{cell("题跋")}</Col>
+                  <Col span={6}>{cell("鉴藏印")}</Col>
+                  <Col span={6}>{cell("装裱")}</Col>
+                  <Col span={6}>{cell("递藏")}</Col>
+                </Row>
+              </Layout.Content>
             </Layout>
+            <Layout.Footer
+              style={{
+                padding: "var(--space-xs) var(--space-lg)",
+                borderTop: "var(--border-thin) solid var(--color-border)",
+                fontSize: "var(--text-xs)",
+                color: "var(--color-text-muted)",
+              }}
+            >
+              画库 · 藏品编目示例
+            </Layout.Footer>
+          </Layout>
+        </div>
+      ),
+      block: true,
+    },
+    {
+      title: "上下结构（无侧栏）",
+      description: "不渲染 Sider 时保持纵向骨架，Content 自动撑满剩余高度。",
+      code: `<Layout>\n  <Layout.Header>页头</Layout.Header>\n  <Layout.Content>内容区</Layout.Content>\n  <Layout.Footer>页脚</Layout.Footer>\n</Layout>`,
+      render: () => (
+        <div style={{ ...frame, width: "100%" }}>
+          <Layout style={{ minHeight: 200 }}>
+            <Layout.Header
+              style={{
+                display: "flex",
+                alignItems: "center",
+                padding: "0 var(--space-lg)",
+                minHeight: 52,
+                borderBottom: "var(--border-thin) solid var(--color-border)",
+              }}
+            >
+              <span style={{ fontFamily: "var(--font-heading)", fontSize: "var(--text-md)", fontWeight: "var(--weight-medium)", letterSpacing: "0.08em" }}>
+                展讯
+              </span>
+            </Layout.Header>
+            <Layout.Content style={{ padding: "var(--space-lg)", display: "grid", gap: "var(--space-sm)", alignContent: "start" }}>
+              {cell("雪景寒林 · 即日起展出")}
+              {cell("溪山行旅 · 下月移展")}
+            </Layout.Content>
+            <Layout.Footer
+              style={{
+                padding: "var(--space-xs) var(--space-lg)",
+                borderTop: "var(--border-thin) solid var(--color-border)",
+                fontSize: "var(--text-xs)",
+                color: "var(--color-text-muted)",
+              }}
+            >
+              展讯 · 排期示例
+            </Layout.Footer>
           </Layout>
         </div>
       ),

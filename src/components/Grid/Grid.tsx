@@ -1,4 +1,4 @@
-import { Children, isValidElement, type ReactNode } from "react";
+import { Children, isValidElement, type CSSProperties, type ReactNode } from "react";
 import { cx } from "../../utils";
 
 export type SpaceSize = "2xs" | "xs" | "sm" | "md" | "lg" | "xl";
@@ -91,13 +91,14 @@ export interface LayoutProps {
   /** 含侧栏时切换为横向骨架；缺省时自动检测直接子级中的 Sider */
   hasSider?: boolean;
   className?: string;
+  style?: CSSProperties;
   children?: ReactNode;
 }
 
-function LayoutBase({ hasSider, className, children }: LayoutProps) {
+function LayoutBase({ hasSider, className, style, children }: LayoutProps) {
   const auto = Children.toArray(children).some(isSider);
   return (
-    <section className={cx("ax-layout", (hasSider ?? auto) && "ax-layout--has-sider", className)}>
+    <section className={cx("ax-layout", (hasSider ?? auto) && "ax-layout--has-sider", className)} style={style}>
       {children}
     </section>
   );
@@ -105,23 +106,24 @@ function LayoutBase({ hasSider, className, children }: LayoutProps) {
 
 export interface LayoutPartProps {
   className?: string;
+  style?: CSSProperties;
   children?: ReactNode;
 }
 
-function Header({ className, children }: LayoutPartProps) {
-  return <header className={cx("ax-layout__header", className)}>{children}</header>;
+function Header({ className, style, children }: LayoutPartProps) {
+  return <header className={cx("ax-layout__header", className)} style={style}>{children}</header>;
 }
 
-function Sider({ className, children }: LayoutPartProps) {
-  return <aside className={cx("ax-layout__sider", className)}>{children}</aside>;
+function Sider({ className, style, children }: LayoutPartProps) {
+  return <aside className={cx("ax-layout__sider", className)} style={style}>{children}</aside>;
 }
 
-function Content({ className, children }: LayoutPartProps) {
-  return <main className={cx("ax-layout__content", className)}>{children}</main>;
+function Content({ className, style, children }: LayoutPartProps) {
+  return <main className={cx("ax-layout__content", className)} style={style}>{children}</main>;
 }
 
-function Footer({ className, children }: LayoutPartProps) {
-  return <footer className={cx("ax-layout__footer", className)}>{children}</footer>;
+function Footer({ className, style, children }: LayoutPartProps) {
+  return <footer className={cx("ax-layout__footer", className)} style={style}>{children}</footer>;
 }
 
 /** Layout · 页面骨架：Header / Sider / Content / Footer；窄屏侧栏回到内容上方 */
