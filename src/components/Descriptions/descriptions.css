@@ -7,6 +7,14 @@
   color: var(--color-text);
 }
 
+/* 带边框变体：标题升级为表头行——与单元格对齐的内距 + 底部分隔线 + muted 底色 */
+.ax-descriptions--bordered .ax-descriptions__title {
+  margin-bottom: 0;
+  padding: var(--desc-cell-y) var(--desc-cell-x);
+  border-bottom: var(--border-thin) solid var(--color-border);
+  background: var(--color-surface-muted);
+}
+
 .ax-descriptions__list {
   margin: 0;
 }
