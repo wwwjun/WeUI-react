@@ -189,8 +189,26 @@
 
 /* 勾选框（半选中线） */
 .ax-table__check-cell {
-  width: calc(var(--check-size) + var(--space-lg));
+  width: var(--table-check-w);
   text-align: center;
+}
+
+/* 表头勾选列：与标题行同线——sticky 顶部 + 底边线 + 垂直居中；右竖线只在 --fixed（存在固定列）时出现 */
+th.ax-table__check-cell {
+  position: sticky;
+  top: 0;
+  z-index: var(--z-overlay);
+  background: var(--color-surface);
+  border-bottom: var(--border-medium) solid var(--color-border-strong);
+  vertical-align: middle;
+}
+
+th.ax-table__check-cell--fixed {
+  left: 0;
+}
+
+td.ax-table__check-cell--fixed {
+  left: 0;
 }
 
 .ax-table__check {

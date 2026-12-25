@@ -212,6 +212,8 @@
   --table-row-h-compact: 48px;
   --table-virtual-h: 480px;
   --table-num-min: 64px;
+  /* 勾选列宽：勾选框 + 两侧留白，固定列 sticky 偏移的基准 */
+  --table-check-w: calc(var(--check-size) + var(--space-lg));
 
   /* Carousel：指示点 4；固定比例容器 16:9 */
   --carousel-dot: 4px;

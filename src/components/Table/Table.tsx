@@ -263,7 +263,11 @@ export function Table(props: TableProps) {
           <thead>
             <tr>
               {selectable && (
-                <th scope="col" className="ax-table__check-cell ax-table__check-cell--fixed" aria-label="全选">
+                <th
+                  scope="col"
+                  aria-label="全选"
+                  className={cx("ax-table__check-cell", hasFixed && "ax-table__check-cell--fixed")}
+                >
                   <button
                     type="button"
                     role="checkbox"
@@ -277,10 +281,11 @@ export function Table(props: TableProps) {
                   />
                 </th>
               )}
-              {orderedColumns.map((column) => {
+              {orderedColumns.map((column, colIndex) => {
+                // 固定左列偏移：勾选列宽 + 前序固定列宽（无 width 时为近似值，与表体同式保证表头表体对齐）
                 const fixedStyle =
                   column.fixed === "left"
-                    ? { left: `var(--table-check-w)` }
+                    ? { left: `calc(var(--table-check-w) + var(--space-sm) * ${colIndex})` }
                     : column.fixed === "right"
                       ? { right: 0 }
                       : undefined;
@@ -339,7 +344,7 @@ export function Table(props: TableProps) {
                   return (
                     <tr key={key} className="ax-table__row">
                       {selectable && (
-                        <td className="ax-table__check-cell">
+                        <td className={cx("ax-table__check-cell", hasFixed && "ax-table__check-cell--fixed")}>
                           {row.children?.length ? (
                             <button
                               type="button"
@@ -381,7 +386,7 @@ export function Table(props: TableProps) {
                           })}
                           style={
                             column.fixed === "left"
-                              ? { left: `calc(var(--check-size) + var(--space-sm) * ${colIndex})` }
+                              ? { left: `calc(var(--table-check-w) + var(--space-sm) * ${colIndex})` }
                               : undefined
                           }
                         >
