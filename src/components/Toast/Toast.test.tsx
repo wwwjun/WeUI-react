@@ -71,4 +71,25 @@ describe("Toast", () => {
     render(<Toast open position="bottom" offset="16px" content="底部" />);
     expect(screen.getByRole("status").style.bottom).toBe("16px");
   });
+
+  it("type：渲染对应状态图标（svg 直接带图标类），无 type 时无图标", () => {
+    const { unmount } = render(<Toast open type="success" content="成功" />);
+    const icon = screen.getByRole("status").querySelector("svg.ax-toast__icon--success");
+    expect(icon).not.toBeNull();
+    expect(icon!.getAttribute("aria-hidden")).toBe("true");
+    unmount();
+    // 四种类型图标类名齐备
+    for (const [type, cls] of [
+      ["danger", "ax-toast__icon--danger"],
+      ["warning", "ax-toast__icon--warning"],
+      ["info", "ax-toast__icon--info"],
+    ] as const) {
+      const { unmount: u } = render(<Toast open type={type} content="提示" />);
+      expect(screen.getByRole("status").querySelector(`.${cls}`)).toBeInTheDocument();
+      u();
+    }
+    // 无 type：不渲染图标
+    render(<Toast open content="无类型" />);
+    expect(screen.getByRole("status").querySelector(".ax-toast__icon")).toBeNull();
+  });
 });

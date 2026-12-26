@@ -303,12 +303,33 @@ const drawer: DocEntry = {
 };
 
 function ToastDemo() {
-  const [open, setOpen] = useState(false);
+  const [key, setKey] = useState(0);
+  const [type, setType] = useState<"success" | "danger" | "warning" | "info">("success");
+  const show = (t: "success" | "danger" | "warning" | "info") => {
+    setType(t);
+    setKey((k) => k + 1);
+  };
   return (
-    <>
-      <Button onClick={() => setOpen(true)}>显示提示</Button>
-      {open && <Toast defaultOpen content="已保存到草稿箱" onOpenChange={() => setOpen(false)} />}
-    </>
+    <div style={{ display: "flex", gap: "var(--space-sm)", flexWrap: "wrap" }}>
+      <Button onClick={() => show("success")}>成功</Button>
+      <Button variant="danger" onClick={() => show("danger")}>失败</Button>
+      <Button variant="ghost" onClick={() => show("warning")}>警告</Button>
+      <Button variant="ghost" onClick={() => show("info")}>提示</Button>
+      {key > 0 && (
+        <Toast
+          key={key}
+          defaultOpen
+          type={type}
+          content={
+            type === "success" ? "已保存到草稿箱"
+            : type === "danger" ? "保存失败，请重试"
+            : type === "warning" ? "画卷尺寸超过建议值"
+            : "三千年读史，不外功名利禄"
+          }
+          onOpenChange={() => {}}
+        />
+      )}
+    </div>
   );
 }
 
@@ -341,11 +362,12 @@ const toast: DocEntry = {
   title: "Toast",
   subtitle: "轻提示",
   description:
-    "轻反馈浮层：支持位置（顶部 / 底部 / 屏幕正中）与偏移、duration=0 常驻不消失、closable 关闭按钮；只做透明度过渡、role=status 播报。",
+    "轻反馈浮层：type 状态图标（success/danger/warning/info）、位置（顶部 / 底部 / 屏幕正中）与偏移、duration=0 常驻不消失、closable 关闭按钮；elevation-lg 投影、role=status 播报。",
   demos: [
     {
-      title: "基本用法",
-      code: `<Button onClick={() => setOpen(true)}>显示提示</Button>\n{open && <Toast defaultOpen content="已保存到草稿箱" onOpenChange={…} />}`,
+      title: "状态图标",
+      description: "type 决定前置图标与颜色：success ✓ / danger ⊗ / warning ⚠ / info ⓘ；点击按钮在底部弹出对应类型。",
+      code: `<Toast defaultOpen type="success" content="已保存到草稿箱" />\n<Toast defaultOpen type="danger" content="保存失败，请重试" />`,
       render: () => <ToastDemo />,
     },
     {
@@ -365,6 +387,7 @@ const toast: DocEntry = {
         { name: "duration", type: "number", default: "4000", description: "自动消失毫秒数；0 表示不自动消失（配合 closable 手动关闭）" },
         { name: "position", type: '"bottom" | "top" | "center"', default: '"bottom"', description: "出现位置：底部居中 / 顶部居中 / 屏幕正中" },
         { name: "offset", type: "number | string", description: "距对应屏幕边缘的偏移（数字按 px；center 时忽略），默认主题 space-lg" },
+        { name: "type", type: '"success" | "danger" | "warning" | "info"', description: "状态类型：显示前置彩色图标" },
         { name: "closable", type: "boolean", default: "false", description: "显示右侧关闭按钮（aria-label=关闭）" },
       ],
     },

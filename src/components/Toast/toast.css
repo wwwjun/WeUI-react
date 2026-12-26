@@ -1,4 +1,4 @@
-/* Toast：单条轻反馈、4s 消失；surface + 1px 边、无投影；进入只做透明度 */
+/* Toast：单条轻反馈、4s 消失；surface + 1px 边 + elevation-lg；进入只做透明度 */
 
 .ax-toast {
   position: fixed;
@@ -10,15 +10,27 @@
   align-items: center;
   gap: var(--space-sm);
   max-width: calc(100vw - var(--space-lg) * 2);
-  padding: var(--space-xs) var(--space-md);
+  padding: var(--space-sm) var(--space-lg);
   background: var(--color-surface);
   border: var(--border-thin) solid var(--color-border);
   border-radius: 0;
+  box-shadow: var(--elevation-lg);
   z-index: var(--z-toast);
   font-size: var(--text-sm);
+  font-weight: var(--weight-semibold);
   color: var(--color-text);
   animation: ax-toast-in var(--motion-base) var(--ease);
 }
+
+/* 状态图标：颜色跟随类型 token */
+.ax-toast__icon {
+  flex: none;
+}
+
+.ax-toast__icon--success { color: var(--color-success); }
+.ax-toast__icon--danger { color: var(--color-danger); }
+.ax-toast__icon--warning { color: var(--color-warning); }
+.ax-toast__icon--info { color: var(--color-action); }
 
 /* 位置变体：top 顶部居中 / center 屏幕正中（offset 经内联样式写入对应边，center 忽略） */
 .ax-toast--top {

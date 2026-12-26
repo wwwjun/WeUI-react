@@ -1,10 +1,21 @@
 import { useEffect, type CSSProperties, type ReactNode } from "react";
 import { Portal } from "../_floating";
 import { useControllableState } from "../_hooks";
+import { Icon, type IconName } from "../Icon/Icon";
 import { cx } from "../../utils";
 
 /** 出现位置：bottom 底部居中（默认）/ top 顶部居中 / center 屏幕正中 */
 export type ToastPosition = "bottom" | "top" | "center";
+
+/** 状态类型：决定前置图标与其颜色 */
+export type ToastType = "success" | "danger" | "warning" | "info";
+
+const TYPE_ICON: Record<ToastType, IconName> = {
+  success: "check",
+  danger: "error",
+  warning: "warning",
+  info: "info",
+};
 
 export interface ToastProps {
   content: ReactNode;
@@ -18,14 +29,16 @@ export interface ToastProps {
   position?: ToastPosition;
   /** 距对应屏幕边缘的偏移（数字按 px；center 时忽略），默认跟随主题 space-lg */
   offset?: number | string;
+  /** 状态类型：显示前置彩色图标（success ✓ / danger ⊗ / warning ⚠ / info ⓘ） */
+  type?: ToastType;
   /** 显示右侧关闭按钮 */
   closable?: boolean;
   className?: string;
 }
 
 /**
- * Toast：单条轻反馈；surface + 1px 边、无投影；进入只做透明度；role="status"。
- * 支持位置（top/bottom/center）与偏移、duration=0 不自动消失、closable 关闭按钮。
+ * Toast：单条轻反馈；surface + 1px 边 + elevation-lg；进入只做透明度；role="status"。
+ * 支持位置（top/bottom/center）与偏移、状态图标（type）、duration=0 不自动消失、closable 关闭按钮。
  */
 export function Toast(props: ToastProps) {
   const {
@@ -36,6 +49,7 @@ export function Toast(props: ToastProps) {
     duration = 4000,
     position = "bottom",
     offset,
+    type,
     closable = false,
     className,
   } = props;
@@ -61,6 +75,14 @@ export function Toast(props: ToastProps) {
         className={cx("ax-toast", position !== "bottom" && `ax-toast--${position}`, className)}
         style={style}
       >
+        {type ? (
+          <Icon
+            name={TYPE_ICON[type]}
+            size="sm"
+            aria-hidden="true"
+            className={cx("ax-toast__icon", `ax-toast__icon--${type}`)}
+          />
+        ) : null}
         <span className="ax-toast__content">{content}</span>
         {closable ? (
           <button type="button" className="ax-toast__close" aria-label="关闭" onClick={() => setOpen(false)}>
