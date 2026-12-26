@@ -75,4 +75,22 @@ describe("Dropdown", () => {
     await userEvent.click(screen.getByRole("button", { name: "外部" }));
     expect(screen.queryByRole("menu")).toBeNull();
   });
+
+  it("arrow：触发器右侧有箭头，点箭头开合、展开转 180°", async () => {
+    render(<Dropdown items={items} trigger={<Button>操作</Button>} arrow />);
+    const trigger = screen.getByRole("button", { name: "操作" });
+    const arrow = trigger.parentElement!.querySelector(".ax-dropdown__arrow")!;
+    expect(arrow).toBeInTheDocument();
+    // 点箭头打开
+    await userEvent.click(arrow);
+    expect(trigger).toHaveAttribute("aria-expanded", "true");
+    expect(screen.getByRole("menu")).toBeInTheDocument();
+    // 再点箭头关闭
+    await userEvent.click(arrow);
+    expect(trigger).toHaveAttribute("aria-expanded", "false");
+    expect(screen.queryByRole("menu")).toBeNull();
+    // 点触发器本体仍然开合（不与箭头区域双重触发）
+    await userEvent.click(trigger);
+    expect(trigger).toHaveAttribute("aria-expanded", "true");
+  });
 });

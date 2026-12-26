@@ -2,11 +2,13 @@ import {
   cloneElement,
   useRef,
   type KeyboardEvent as ReactKeyboardEvent,
+  type MouseEvent as ReactMouseEvent,
   type ReactElement,
   type ReactNode,
 } from "react";
 import { Floating } from "../_floating";
 import { useControllableState, useRovingFocus } from "../_hooks";
+import { Icon } from "../Icon/Icon";
 import { cx } from "../../utils";
 
 /** 下拉菜单项：danger 项以 1px 线与其余项隔离 */
@@ -33,6 +35,8 @@ export interface DropdownProps {
   onSelect?: (key: string) => void;
   /** 首选位置，默认 bottom-start */
   placement?: Parameters<typeof Floating>[0]["placement"];
+  /** 触发器右侧追加下箭头（点箭头同样开合，展开旋转 180°） */
+  arrow?: boolean;
   className?: string;
 }
 
@@ -41,7 +45,7 @@ export interface DropdownProps {
  * 危险项 1px 线隔离；上下键漫游、Enter 选中、Esc / 点击外部关闭，焦点回触发器。
  */
 export function Dropdown(props: DropdownProps) {
-  const { items, trigger, open: openProp, defaultOpen, onOpenChange, onSelect, placement, className } = props;
+  const { items, trigger, open: openProp, defaultOpen, onOpenChange, onSelect, placement, arrow = false, className } = props;
   const [open, setOpen] = useControllableState(openProp, defaultOpen ?? false, onOpenChange);
   const triggerRef = useRef<HTMLElement | null>(null);
 
@@ -54,7 +58,8 @@ export function Dropdown(props: DropdownProps) {
   };
 
   const decoratedTrigger = cloneElement(trigger, {
-    ref: triggerRef,
+    // arrow 模式下 ref 归 wrapper（Floating 锚点），不注入触发器
+    ref: arrow ? undefined : triggerRef,
     "aria-haspopup": "menu",
     "aria-expanded": open,
     onClick: (event: MouseEvent) => {
@@ -63,9 +68,29 @@ export function Dropdown(props: DropdownProps) {
     },
   } as Partial<ReactElement>);
 
+  // 带箭头时：锚点与点击区域上移到 wrapper（包住触发器与箭头），
+  // 否则点箭头会被 Floating 的「点击外部关闭」先关掉再打开。点触发器本体走注入的开合逻辑。
+  const handleArrowZoneClick = (event: ReactMouseEvent<HTMLSpanElement>) => {
+    const triggerEl = triggerRef.current?.querySelector("button, [href], input, [tabindex]") as HTMLElement | null;
+    if (triggerEl && triggerEl.contains(event.target as Node)) return;
+    setOpen(!open);
+  };
+
   return (
     <>
-      {decoratedTrigger}
+      {arrow ? (
+        <span ref={triggerRef} className="ax-dropdown__trigger" tabIndex={-1} onClick={handleArrowZoneClick}>
+          {decoratedTrigger}
+          <Icon
+            name="down"
+            size="sm"
+            aria-hidden="true"
+            className={cx("ax-dropdown__arrow", open && "ax-dropdown__arrow--open")}
+          />
+        </span>
+      ) : (
+        decoratedTrigger
+      )}
       <Floating
         open={open}
         anchorRef={triggerRef}

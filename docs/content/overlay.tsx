@@ -1,7 +1,7 @@
 import { useState } from "react";
 import {
   Dropdown, Tooltip, Popover, Popconfirm, Select, Modal, Drawer,
-  Toast, Notification, Button, Paragraph,
+  Toast, Notification, Button, Paragraph, Icon,
 } from "../../src/index";
 import type { DocEntry } from "../types";
 
@@ -20,14 +20,31 @@ const dropdown: DocEntry = {
   demos: [
     {
       title: "基本用法",
-      code: `<Dropdown\n  trigger={<Button>更多操作</Button>}\n  items={[\n    { key: "share", label: "分享" },\n    { key: "rename", label: "重命名" },\n    { key: "del", label: "删除", danger: true },\n  ]}\n/>`,
+      code: `<Dropdown\n  arrow\n  trigger={<Button>更多操作</Button>}\n  items={[\n    { key: "share", label: "分享" },\n    { key: "rename", label: "重命名" },\n    { key: "del", label: "删除", danger: true },\n  ]}\n/>`,
       render: () => (
         <Dropdown
+          arrow
           trigger={<Button>更多操作</Button>}
           items={[
             { key: "share", label: "分享" },
             { key: "rename", label: "重命名" },
             { key: "del", label: "删除", danger: true },
+          ]}
+        />
+      ),
+    },
+    {
+      title: "带图标菜单项",
+      description: "icon 字段放 16px 线描图标；危险项文字转 danger 色。",
+      code: `<Dropdown\n  arrow\n  trigger={<Button variant="ghost">画卷操作</Button>}\n  items={[\n    { key: "share", label: "分享", icon: <Icon name="right" /> },\n    { key: "rename", label: "重命名", icon: <Icon name="edit" /> },\n    { key: "del", label: "删除", icon: <Icon name="close" />, danger: true },\n  ]}\n/>`,
+      render: () => (
+        <Dropdown
+          arrow
+          trigger={<Button variant="ghost">画卷操作</Button>}
+          items={[
+            { key: "share", label: "分享", icon: <Icon name="right" /> },
+            { key: "rename", label: "重命名", icon: <Icon name="edit" /> },
+            { key: "del", label: "删除", icon: <Icon name="close" />, danger: true },
           ]}
         />
       ),
@@ -43,6 +60,7 @@ const dropdown: DocEntry = {
         { name: "onOpenChange", type: "(open: boolean) => void", description: "打开状态变化回调" },
         { name: "onSelect", type: "(key: string) => void", description: "选中某项（disabled 不触发）；选中后自动关闭" },
         { name: "placement", type: "Floating 支持的位置", default: '"bottom-start"', description: "首选位置；放不下自动翻转 / 贴边收齐" },
+        { name: "arrow", type: "boolean", default: "false", description: "触发器右侧追加下箭头（点箭头同样开合，展开旋转 180°）" },
       ],
     },
     {
