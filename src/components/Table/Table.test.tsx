@@ -1,4 +1,4 @@
-import { render, screen } from "@testing-library/react";
+import { render, screen, waitFor } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
 import { beforeEach, describe, expect, it, vi } from "vitest";
 import { Table, type TableColumn, type TableRowData } from "./Table";
@@ -111,27 +111,34 @@ describe("Table", () => {
 
   it("列设置：隐藏持久化 + 变更提示", async () => {
     const onSettings = vi.fn();
-    render(<Table columns={columns} data={rows} settingsKey="test-table" onSettingsChange={onSettings} />);
+    const first = render(<Table columns={columns} data={rows} settingsKey="test-table" onSettingsChange={onSettings} />);
     await userEvent.click(screen.getByRole("button", { name: "列设置" }));
     await userEvent.click(screen.getByRole("menuitem", { name: "作者" }));
     expect(onSettings).toHaveBeenCalledWith("列「作者」已隐藏");
     expect(screen.queryByRole("columnheader", { name: "作者" })).toBeNull();
     expect(JSON.parse(localStorage.getItem("ax-table:test-table")!).hidden).toEqual(["author"]);
     // 重新挂载恢复隐藏
-    render(<Table columns={columns} data={rows} settingsKey="test-table" />);
+    first.unmount();
+    render(<Table columns={columns} data={rows} settingsKey="test-table" onSettingsChange={onSettings} />);
     expect(screen.queryByRole("columnheader", { name: "作者" })).toBeNull();
+    // 隐藏列仍在列设置菜单中，可再次勾选恢复显示
+    await userEvent.click(screen.getByRole("button", { name: "列设置" }));
+    await userEvent.click(screen.getByRole("menuitem", { name: "作者" }));
+    expect(screen.getByRole("columnheader", { name: "作者" })).toBeInTheDocument();
+    expect(onSettings).toHaveBeenLastCalledWith("列「作者」已显示");
   });
 
-  it("固定列表头/单元格带 sticky 类与分隔线", () => {
+  it("固定列偏移实测：无勾选列时首个左固定列 left 为 0px，右固定列逐列累加", async () => {
     const fixedCols: TableColumn[] = [
       { key: "title", title: "画作", fixed: "left" },
       { key: "author", title: "作者" },
       { key: "year", title: "年份", align: "right", fixed: "right" },
     ];
     render(<Table columns={fixedCols} data={rows} />);
-    expect(screen.getByRole("columnheader", { name: "画作" })).toHaveClass("ax-table__th--fixed-left");
-    expect(screen.getByRole("columnheader", { name: "年份" })).toHaveClass("ax-table__th--fixed-right");
-    const firstCell = screen.getAllByRole("row")[1]!.querySelector(".ax-table__td--fixed-left")!;
-    expect(firstCell).toBeInTheDocument();
+    // jsdom 中 offsetWidth 为 0：偏移全部实测为 0px（旧公式会给出 calc(check-w + …)）
+    await waitFor(() => {
+      expect(screen.getByRole("columnheader", { name: "画作" })).toHaveStyle({ left: "0px" });
+    });
+    expect(screen.getByRole("columnheader", { name: "年份" })).toHaveStyle({ right: "0px" });
   });
 });

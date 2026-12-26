@@ -106,7 +106,6 @@ export function Select(props: SelectProps) {
             <span className="ax-select__more">+{shown.length - 3}</span>
           ) : null}
           <span className="ax-select__add">
-            <Icon name="down" size="sm" />
             添加
           </span>
         </span>

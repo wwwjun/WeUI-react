@@ -1,8 +1,27 @@
+import { useRef } from "react";
 import {
   Image, Carousel, TimePicker, BackTop, FloatButton, FloatButtonGroup,
   Banner, Icon, Link,
 } from "../../src/index";
 import type { DocEntry } from "../types";
+
+/** BackTop 容器内滚动 demo：外层 relative 包裹滚动区，按钮覆盖在滚动区右下（不随内容滚动） */
+function BackTopBoxDemo() {
+  const scrollRef = useRef<HTMLDivElement | null>(null);
+  return (
+    <div className="doc-backtop-wrap">
+      <div ref={scrollRef} className="doc-backtop-scroll">
+        <p style={{ margin: "0 0 var(--space-sm)" }}>向下滚动这个方框（约 240px 高、内容 600px+）。</p>
+        {Array.from({ length: 10 }, (_, i) => (
+          <p key={i} style={{ margin: "0 0 var(--space-sm)", color: "var(--color-text-muted)" }}>
+            第 {i + 1} 段：山水之间，笔墨为舟。滚动超过 80px 后，右下角出现回顶按钮。
+          </p>
+        ))}
+      </div>
+      <BackTop visibilityHeight={80} target={() => scrollRef.current!} />
+    </div>
+  );
+}
 
 const image: DocEntry = {
   id: "image",
@@ -112,16 +131,22 @@ const backTop: DocEntry = {
   id: "back-top",
   title: "BackTop",
   subtitle: "回到顶部",
-  description: "滚动超过 visibilityHeight（默认 400px）时出现在右下固定 24；点击平滑回顶（尊重 reduced-motion）。",
+  description: "滚动超过 visibilityHeight（默认 400px）时出现在右下固定 24；点击平滑回顶（尊重 reduced-motion）。传 target 可跟随任意滚动容器。",
   demos: [
     {
-      title: "基本用法",
-      description: "本页右下角即可体验：滚动超过 400px 后出现。",
-      code: `<BackTop visibilityHeight={400} />`,
+      title: "容器内滚动",
+      description: "传 target 监听局部滚动容器：在下方框内滚动，按钮出现在框内右下。",
+      code: `const boxRef = useRef<HTMLDivElement>(null);\n\n<div ref={boxRef} className="doc-backtop-box">\n  <p>…内容撑出滚动…</p>\n  <BackTop\n    visibilityHeight={80}\n    target={() => boxRef.current!}\n  />\n</div>`,
+      render: BackTopBoxDemo,
+    },
+    {
+      title: "跟随页面滚动",
+      description: "默认跟随视口：滚动本页超过 100px 后，出现在视口右下角。",
+      code: `<BackTop visibilityHeight={100} />`,
       render: () => (
         <div style={{ height: 120, display: "flex", alignItems: "center" }}>
-          <span style={{ color: "var(--color-text-muted)", fontSize: "var(--text-sm)" }}>滚动本页试试 → 右下角</span>
-          <BackTop visibilityHeight={400} />
+          <span style={{ color: "var(--color-text-muted)", fontSize: "var(--text-sm)" }}>滚动本页试试 → 视口右下角</span>
+          <BackTop visibilityHeight={100} />
         </div>
       ),
     },
@@ -131,6 +156,7 @@ const backTop: DocEntry = {
       section: "BackTopProps",
       rows: [
         { name: "visibilityHeight", type: "number", default: "400", description: "滚动超过该值（px）时出现" },
+        { name: "target", type: "() => HTMLElement", description: "滚动容器 getter；缺省跟随视口（window），传入后定位改为容器内 absolute" },
         { name: "onClick", type: "() => void", description: "点击回调" },
       ],
     },

@@ -1,4 +1,4 @@
-import { useEffect, useMemo, useState, type ReactNode } from "react";
+import { useEffect, useLayoutEffect, useMemo, useRef, useState, type ReactNode } from "react";
 import { cx } from "../../utils";
 import { Icon } from "../Icon/Icon";
 import { Skeleton } from "../Skeleton/Skeleton";
@@ -121,6 +121,12 @@ export function Table(props: TableProps) {
   const [expanded, setExpanded] = useState<Set<string>>(new Set());
   const [scrollTop, setScrollTop] = useState(0);
   const [viewportH, setViewportH] = useState(0);
+  const tableRef = useRef<HTMLTableElement | null>(null);
+  /** 固定列 sticky 偏移：渲染后按表头实际宽度测量（列宽由内容决定，无法用常量公式） */
+  const [fixedOffsets, setFixedOffsets] = useState<{
+    left: Record<string, number>;
+    right: Record<string, number>;
+  }>(() => ({ left: {}, right: {} }));
 
   // 列设置（持久化）
   const [settings, setSettings] = useState<ColumnSettings>(() =>
@@ -221,7 +227,54 @@ export function Table(props: TableProps) {
 
   const hasFixed = orderedColumns.some((c) => c.fixed);
 
-  /** 渲染列设置下拉 */
+  // 固定列偏移：从表头实际盒宽逐列累加（支持任意个左/右固定列；列宽随内容与视口变化，用 ResizeObserver 重算）
+  useLayoutEffect(() => {
+    const table = tableRef.current;
+    if (!hasFixed || !table) return;
+    const sameMap = (a: Record<string, number>, b: Record<string, number>) => {
+      const ka = Object.keys(a);
+      return ka.length === Object.keys(b).length && ka.every((k) => a[k] === b[k]);
+    };
+    const compute = () => {
+      const cells = Array.from(table.tHead?.rows?.[0]?.cells ?? []);
+      const left: Record<string, number> = {};
+      const right: Record<string, number> = {};
+      let acc = 0;
+      for (const cell of cells) {
+        const key = cell.dataset.col;
+        if (!key) continue;
+        if (cell.classList.contains("ax-table__th--fixed-left") || cell.classList.contains("ax-table__check-cell--fixed")) {
+          left[key] = acc;
+          acc += cell.offsetWidth;
+        }
+      }
+      acc = 0;
+      for (let i = cells.length - 1; i >= 0; i--) {
+        const key = cells[i].dataset.col;
+        if (!key) continue;
+        if (cells[i].classList.contains("ax-table__th--fixed-right")) {
+          right[key] = acc;
+          acc += cells[i].offsetWidth;
+        }
+      }
+      setFixedOffsets((prev) =>
+        sameMap(prev.left, left) && sameMap(prev.right, right) ? prev : { left, right },
+      );
+    };
+    compute();
+    // jsdom 等测试环境无 ResizeObserver：只做挂载时一次测量
+    if (typeof ResizeObserver === "undefined") return;
+    const observer = new ResizeObserver(compute);
+    observer.observe(table);
+    return () => observer.disconnect();
+  }, [hasFixed, orderedColumns, selectable]);
+
+  const fixedStyleFor = (column: TableColumn, dir: "left" | "right") => {
+    const value = fixedOffsets[dir][column.key];
+    return value === undefined ? undefined : { [dir]: `${value}px` } as React.CSSProperties;
+  };
+
+  /** 渲染列设置下拉：菜单按持久化顺序列出全部列（含已隐藏，否则隐藏后无法恢复） */
   const settingsPanel =
     settingsKey !== undefined ? (
       <Dropdown
@@ -231,7 +284,16 @@ export function Table(props: TableProps) {
             列设置
           </button>
         }
-        items={orderedColumns.map((c) => ({ key: c.key, label: c.title }))}
+        items={settings.order.map((key) => {
+          const column = columns.find((c) => c.key === key);
+          if (!column) return null;
+          const hidden = settings.hidden.includes(key);
+          return {
+            key,
+            label: column.title,
+            icon: hidden ? undefined : <Icon name="check" size="sm" aria-hidden="true" />,
+          };
+        }).filter(Boolean) as { key: string; label: string; icon?: ReactNode }[]}
         onSelect={(key) => {
           const nextHidden = settings.hidden.includes(key)
             ? settings.hidden.filter((k) => k !== key)
@@ -247,7 +309,7 @@ export function Table(props: TableProps) {
     <div className={cx("ax-table-wrap", className)}>
       {settingsPanel && <div className="ax-table__toolbar">{settingsPanel}</div>}
       <div
-        className="ax-table__scroll"
+        className={cx("ax-table__scroll", virtual && "ax-table__scroll--virtual")}
         onScroll={(event) => {
           if (!virtual) return;
           setScrollTop(event.currentTarget.scrollTop);
@@ -255,6 +317,7 @@ export function Table(props: TableProps) {
         }}
       >
         <table
+          ref={tableRef}
           className={cx("ax-table", `ax-table--${size}`, {
             "ax-table--virtual": virtual,
             "ax-table--fixed": hasFixed,
@@ -266,6 +329,7 @@ export function Table(props: TableProps) {
                 <th
                   scope="col"
                   aria-label="全选"
+                  data-col="__check__"
                   className={cx("ax-table__check-cell", hasFixed && "ax-table__check-cell--fixed")}
                 >
                   <button
@@ -281,18 +345,12 @@ export function Table(props: TableProps) {
                   />
                 </th>
               )}
-              {orderedColumns.map((column, colIndex) => {
-                // 固定左列偏移：勾选列宽 + 前序固定列宽（无 width 时为近似值，与表体同式保证表头表体对齐）
-                const fixedStyle =
-                  column.fixed === "left"
-                    ? { left: `calc(var(--table-check-w) + var(--space-sm) * ${colIndex})` }
-                    : column.fixed === "right"
-                      ? { right: 0 }
-                      : undefined;
+              {orderedColumns.map((column) => {
                 return (
                   <th
                     key={column.key}
                     scope="col"
+                    data-col={column.key}
                     aria-sort={ariaSort(column.key)}
                     className={cx("ax-table__th", {
                       "ax-table__th--sortable": Boolean(column.sorter),
@@ -301,7 +359,7 @@ export function Table(props: TableProps) {
                       "ax-table__th--fixed-left": column.fixed === "left",
                       "ax-table__th--fixed-right": column.fixed === "right",
                     })}
-                    style={fixedStyle}
+                    style={column.fixed ? fixedStyleFor(column, column.fixed) : undefined}
                   >
                     {column.sorter ? (
                       <button type="button" className="ax-table__sort" onClick={() => toggleSort(column)}>
@@ -344,7 +402,10 @@ export function Table(props: TableProps) {
                   return (
                     <tr key={key} className="ax-table__row">
                       {selectable && (
-                        <td className={cx("ax-table__check-cell", hasFixed && "ax-table__check-cell--fixed")}>
+                        <td
+                          data-col="__check__"
+                          className={cx("ax-table__check-cell", hasFixed && "ax-table__check-cell--fixed")}
+                        >
                           {row.children?.length ? (
                             <button
                               type="button"
@@ -378,17 +439,14 @@ export function Table(props: TableProps) {
                       {orderedColumns.map((column, colIndex) => (
                         <td
                           key={column.key}
+                          data-col={column.key}
                           className={cx("ax-table__td", {
                             "ax-table__td--right": column.align === "right",
                             "ax-table__td--fixed": Boolean(column.fixed),
                             "ax-table__td--fixed-left": column.fixed === "left",
                             "ax-table__td--fixed-right": column.fixed === "right",
                           })}
-                          style={
-                            column.fixed === "left"
-                              ? { left: `calc(var(--table-check-w) + var(--space-sm) * ${colIndex})` }
-                              : undefined
-                          }
+                          style={column.fixed ? fixedStyleFor(column, column.fixed) : undefined}
                         >
                           {colIndex === 0 && (
                             <span style={{ display: "inline-block", width: INDENT * depth }} aria-hidden="true" />

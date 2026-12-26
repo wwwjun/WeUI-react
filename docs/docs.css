@@ -209,8 +209,7 @@ table.doc-table {
 }
 .doc-table th { color: var(--color-text-muted); font-weight: var(--weight-medium); white-space: nowrap; }
 /* API 表列宽策略：参数 / 默认值不折行（窄屏横向滚动），类型在空格处折行、不硬折词，
-   说明列占满剩余宽度，避免参差碎行 */
-.doc-table td:first-child,
+   说明列占满剩余宽度，避免参差碎行 */.doc-table td:first-child,
 .doc-table td:nth-child(4) { white-space: nowrap; }
 .doc-table td code { overflow-wrap: normal; word-break: keep-all; }
 .doc-table td code, .doc-lead code, .doc-content p code, .doc-content li code {
@@ -277,4 +276,27 @@ table.doc-table {
 @media (max-width: 860px) {
   .doc-sidebar { display: none; }
   .doc-nav { display: none; }
+}
+
+/* BackTop 容器内滚动 demo：外层 relative 包裹滚动区，按钮 absolute 覆盖在可视区右下 */
+.doc-backtop-wrap {
+  position: relative;
+}
+
+.doc-backtop-scroll {
+  height: 240px;
+  padding: var(--space-md) var(--space-lg);
+  overflow-y: auto;
+  background: var(--color-surface);
+  border: var(--border-thin) solid var(--color-border);
+}
+
+.doc-backtop-scroll p {
+  max-width: 60ch;
+  font-size: var(--text-sm);
+  line-height: var(--leading-normal);
+}
+
+.doc-backtop-wrap .ax-backtop {
+  position: absolute;
 }

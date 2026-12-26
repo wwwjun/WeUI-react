@@ -45,7 +45,8 @@
   background: var(--color-surface);
 }
 
-.ax-table--virtual .ax-table__scroll {
+/* 虚拟滚动视口：限高在滚动容器上（--virtual 类同时在 table 上仅作标记） */
+.ax-table__scroll--virtual {
   max-height: var(--table-virtual-h);
 }
 

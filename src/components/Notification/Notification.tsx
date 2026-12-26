@@ -24,6 +24,8 @@ function ensureStackHost(): HTMLElement {
   if (!host) {
     host = document.createElement("div");
     host.id = "ax-notification-stack";
+    // 定位样式挂在 .ax-notification-stack（fixed 右上堆叠），id 仅作查找
+    host.className = "ax-notification-stack";
     document.body.appendChild(host);
   }
   return host;
