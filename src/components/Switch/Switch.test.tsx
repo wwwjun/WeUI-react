@@ -26,11 +26,23 @@ describe("Switch", () => {
     expect(screen.getByRole("switch")).not.toBeChecked();
   });
 
-  it("轨道内文字变体：data-on / data-off 落在控件上", () => {
+  it("轨道内文字变体：文字渲染进轨道（aria-hidden），可访问名仍来自外层标签", () => {
+    render(<Switch onText="开启通知" offText="关闭通知">邮件通知</Switch>);
+    const control = screen.getByRole("switch", { name: "邮件通知" });
+    expect(control).not.toHaveAttribute("data-on");
+    expect(document.querySelector(".ax-switch__track")!.getAttribute("aria-hidden")).toBe("true");
+    expect(document.querySelector(".ax-switch__text--on")!.textContent).toBe("开启通知");
+    expect(document.querySelector(".ax-switch__text--off")!.textContent).toBe("关闭通知");
+  });
+
+  it("带文字轨道：点轨道区域与空格键均可切换", async () => {
     render(<Switch onText="开" offText="关">邮件通知</Switch>);
-    const control = screen.getByRole("switch");
-    expect(control).toHaveAttribute("data-on", "开");
-    expect(control).toHaveAttribute("data-off", "关");
+    const control = screen.getByRole("switch", { name: "邮件通知" });
+    await userEvent.click(document.querySelector(".ax-switch__track")!);
+    expect(control).toBeChecked();
+    control.focus();
+    await userEvent.keyboard(" ");
+    expect(control).not.toBeChecked();
   });
 
   it("禁用：原生 disabled，点击不切换", async () => {

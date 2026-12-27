@@ -316,7 +316,7 @@ const switchDoc: DocEntry = {
   id: "switch",
   title: "Switch",
   subtitle: "开关",
-  description: "开 / 关二态开关；规范要求必须有可见标签。",
+  description: "开 / 关二态开关；规范要求必须有可见标签；轨道内文字宽度自适应较长一侧。",
   demos: [
     {
       title: "基本用法",
@@ -328,13 +328,28 @@ const switchDoc: DocEntry = {
         </>
       ),
     },
+    {
+      title: "轨道内文字",
+      description: "onText / offText 渲染进轨道；轨道宽度自动适应较长一侧文字，长短文案都能放下。",
+      code: `<Switch defaultChecked onText="开" offText="关">邮件通知</Switch>\n<Switch onText="开启通知" offText="关闭通知">消息推送</Switch>`,
+      render: () => (
+        <>
+          <Switch defaultChecked onText="开" offText="关">
+            邮件通知
+          </Switch>
+          <Switch onText="开启通知" offText="关闭通知">
+            消息推送
+          </Switch>
+        </>
+      ),
+    },
   ],
   api: [
     {
       section: "SwitchProps",
       rows: [
         { name: "children", type: "ReactNode", required: true, description: "可见的标签文字（规范要求开关必须有可见标签）" },
-        { name: "onText", type: "string", description: "轨道内「开」的文字；提供后轨道自动加宽到 56px" },
+        { name: "onText", type: "string", description: "轨道内「开」的文字；轨道宽度自适应较长一侧文字" },
         { name: "offText", type: "string", description: "轨道内「关」的文字；与 onText 成对使用" },
         { name: "checked / defaultChecked / onChange", type: "原生属性", description: "受控与非受控" },
         { name: "disabled", type: "boolean", description: "禁用" },

@@ -1,5 +1,7 @@
-/* Switch · 轨道 + 滑钮，必须有可见标签；位置作为状态第二信号；五态 + checked */
+/* Switch · 轨道 + 滑钮，必须有可见标签；位置作为状态第二信号；五态 + checked
+   带文字时轨道宽度自适应较长一侧文字（grid 叠放），无需固定宽配置 */
 .ax-switch {
+  position: relative;
   box-sizing: border-box;
   display: inline-flex;
   align-items: center;
@@ -11,28 +13,71 @@
   cursor: pointer;
 }
 
+/* 原生 checkbox：视觉隐藏但保留焦点、空格切换与 label 关联 */
 .ax-switch__input {
-  --switch-inset-end: var(--switch-knob-inset-end);
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  margin: 0;
+  opacity: 0;
+}
 
-  appearance: none;
+/* 轨道：无文字固定宽；带文字 inline-grid 叠放两段文字，宽度取较长者 */
+.ax-switch__track {
+  --switch-text-gap: 6px;
+
   position: relative;
-  box-sizing: border-box;
   flex: none;
+  box-sizing: border-box;
   width: var(--switch-width);
   height: var(--switch-height);
-  margin: 0;
   border: var(--border-thin) solid var(--color-border-strong);
   border-radius: var(--switch-radius);
   background: transparent;
-  cursor: pointer;
   transition:
     background var(--motion-fast) var(--ease),
     border-color var(--motion-fast) var(--ease);
 }
 
-/* 滑钮：16px 方形，位移距离 = 轨道宽 - 滑钮 - 两侧内缩 */
-.ax-switch__input::after {
-  content: "";
+.ax-switch__track--text {
+  width: auto;
+  display: inline-grid;
+  grid-template-areas: "stack";
+  align-items: center;
+  padding: 0 calc(var(--switch-knob) + var(--switch-knob-inset) + var(--switch-text-gap));
+}
+
+/* 两段文字占同一格：格子宽 = 较长文字宽；隐藏侧 visibility 占位不塌陷 */
+.ax-switch__text {
+  grid-area: stack;
+  font-size: var(--switch-text-size);
+  line-height: 1;
+  letter-spacing: 0;
+  white-space: nowrap;
+  visibility: hidden;
+  color: var(--color-text-muted);
+  transition: color var(--motion-fast) var(--ease);
+}
+
+.ax-switch__text--on {
+  justify-self: start;
+}
+
+.ax-switch__text--off {
+  justify-self: end;
+}
+
+.ax-switch__input:checked + .ax-switch__track--text .ax-switch__text--on {
+  visibility: visible;
+  color: var(--color-on-action);
+}
+
+.ax-switch__input:not(:checked) + .ax-switch__track--text .ax-switch__text--off {
+  visibility: visible;
+}
+
+/* 滑钮：位移用 left（轨道宽度自适应，无法预知位移量），短距 fast 过渡 */
+.ax-switch__knob {
   position: absolute;
   top: var(--switch-knob-inset);
   left: var(--switch-knob-inset);
@@ -40,75 +85,45 @@
   height: var(--switch-knob);
   background: var(--color-border-strong);
   transition:
-    transform var(--motion-fast) var(--ease),
+    left var(--motion-fast) var(--ease),
     background var(--motion-fast) var(--ease);
 }
 
-.ax-switch__input:checked {
+.ax-switch__input:checked + .ax-switch__track {
   background: var(--color-action);
   border-color: var(--color-action);
 }
 
-.ax-switch__input:checked::after {
-  transform: translateX(
-    calc(var(--switch-width) - var(--switch-knob) - var(--switch-knob-inset) - var(--switch-inset-end))
-  );
+.ax-switch__input:checked + .ax-switch__track .ax-switch__knob {
+  left: calc(100% - var(--switch-knob) - var(--switch-knob-inset));
   background: var(--color-on-action);
 }
 
-/* 轨道内文字：由 data-on / data-off 属性驱动，轨道自动加宽 */
-.ax-switch__input[data-on] {
-  width: var(--switch-text-width);
-  --switch-inset-end: var(--switch-text-inset);
-}
-
-.ax-switch__input::before {
-  content: attr(data-off);
-  position: absolute;
-  top: 50%;
-  right: var(--switch-text-inset);
-  transform: translateY(-50%);
-  font-size: var(--switch-text-size);
-  line-height: 1;
-  letter-spacing: 0;
-  color: var(--color-text-muted);
-  pointer-events: none;
-  transition: color var(--motion-fast) var(--ease);
-}
-
-.ax-switch__input:checked::before {
-  content: attr(data-on);
-  right: auto;
-  left: var(--switch-text-inset);
-  color: var(--color-on-action);
-}
-
-.ax-switch:hover .ax-switch__input:not(:disabled) {
+.ax-switch:hover .ax-switch__input:not(:disabled) + .ax-switch__track {
   border-color: var(--color-action);
 }
 
-.ax-switch__input:active:not(:disabled):not(:checked) {
+.ax-switch__input:active:not(:disabled) + .ax-switch__track {
   background: var(--color-surface-muted);
 }
 
-.ax-switch__input:focus-visible {
+.ax-switch__input:focus-visible + .ax-switch__track {
   outline: var(--focus-ring-width) solid var(--color-focus-ring);
   outline-offset: var(--focus-ring-offset);
 }
 
-/* 禁用：滑钮转 border，整控 0.6 */
-.ax-switch__input:disabled {
+/* 禁用：滑钮转 border，整控 0.6（置于 checked 之后，同特异性后到者胜） */
+.ax-switch__input:disabled + .ax-switch__track {
   border-color: var(--color-border);
   background: var(--color-surface);
   opacity: 0.6;
-  cursor: not-allowed;
 }
 
-.ax-switch__input:disabled::after {
+.ax-switch__input:disabled + .ax-switch__track .ax-switch__knob {
   background: var(--color-border);
 }
 
-.ax-switch__input:disabled::before {
+.ax-switch__input:disabled + .ax-switch__track .ax-switch__text {
   color: var(--color-border);
 }
 
