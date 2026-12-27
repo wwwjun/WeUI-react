@@ -14,6 +14,8 @@ export interface DatePickerProps {
   events?: CalendarProps["events"];
   disabledDate?: CalendarProps["disabledDate"];
   disabled?: boolean;
+  /** 有值时悬停显示清空按钮；清空后 draft 为空并回调 onChange("") */
+  allowClear?: boolean;
   placeholder?: string;
   id?: string;
   className?: string;
@@ -21,10 +23,10 @@ export interface DatePickerProps {
 
 /**
  * DatePicker：手输 + 自绘月历面板（2px 圆角、1px 边）；今天描边、选中 action 填充。
- * 方向键改值、Enter 确认手输或选中、Esc 关闭；禁用日可读不可选。
+ * 方向键改值、Enter 确认手输或选中、Esc 关闭；禁用日可读不可选；日历后缀图标，allowClear 悬停清空。
  */
 export function DatePicker(props: DatePickerProps) {
-  const { value: valueProp, defaultValue, onChange, events, disabledDate, disabled = false, placeholder = "yyyy-mm-dd", id, className } = props;
+  const { value: valueProp, defaultValue, onChange, events, disabledDate, allowClear = false, disabled = false, placeholder = "yyyy-mm-dd", id, className } = props;
   const ownId = useId();
   const inputId = id ?? `ax-datepicker-${ownId}`;
 
@@ -35,7 +37,7 @@ export function DatePicker(props: DatePickerProps) {
   const value = valueProp !== undefined ? valueProp : inner;
 
   const setValue = (next: string) => {
-    if (valueProp === undefined) setInner(next);
+    if (valueProp === undefined) setInner(next === "" ? undefined : next);
     setDraft(next);
     onChange?.(next);
   };
@@ -55,8 +57,10 @@ export function DatePicker(props: DatePickerProps) {
     }
   };
 
+  const clearable = allowClear && !disabled && draft !== "";
+
   return (
-    <span className={cx("ax-datepicker", className)}>
+    <span className={cx("ax-datepicker", clearable && "ax-datepicker--clearable", className)}>
       <input
         id={inputId}
         type="text"
@@ -95,9 +99,24 @@ export function DatePicker(props: DatePickerProps) {
           }}
         />
       </Floating>
-      <span aria-hidden="true" className="ax-datepicker__icon">
-        <Icon name="down" size="sm" />
-      </span>
+      {clearable ? (
+        <button
+          type="button"
+          aria-label="清除日期"
+          className="ax-datepicker__icon ax-datepicker__clear"
+          onMouseDown={(event) => {
+            // 阻止抢走输入框焦点，面板保持打开
+            event.preventDefault();
+            setValue("");
+          }}
+        >
+          <Icon name="close" size="sm" />
+        </button>
+      ) : (
+        <span aria-hidden="true" className="ax-datepicker__icon">
+          <Icon name="calendar" size="sm" />
+        </span>
+      )}
     </span>
   );
 }

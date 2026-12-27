@@ -41,4 +41,25 @@ describe("DatePicker", () => {
     // 禁用日点击不选中也不关闭
     expect(input).toHaveAttribute("aria-expanded", "true");
   });
+
+  it("allowClear：悬停出现清空按钮，清空回调空串且面板不关", async () => {
+    const onChange = vi.fn();
+    const { container } = render(<DatePicker allowClear defaultValue="2026-03-15" onChange={onChange} />);
+    const root = container.querySelector(".ax-datepicker")!;
+    // 有值 + allowClear 才有清空按钮；无值时不渲染
+    expect(root.querySelector(".ax-datepicker__clear")).not.toBeNull();
+    await userEvent.clear(screen.getByRole("combobox"));
+    expect(root.querySelector(".ax-datepicker__clear")).toBeNull();
+    await userEvent.type(screen.getByRole("combobox"), "2026-03-20");
+    const clear = root.querySelector<HTMLButtonElement>(".ax-datepicker__clear")!;
+    fireEvent.mouseDown(clear);
+    expect(onChange).toHaveBeenLastCalledWith("");
+    expect(screen.getByRole("combobox")).toHaveValue("");
+  });
+
+  it("无 allowClear 时不渲染清空按钮，后缀为日历图标", () => {
+    const { container } = render(<DatePicker defaultValue="2026-03-15" />);
+    expect(container.querySelector(".ax-datepicker__clear")).toBeNull();
+    expect(container.querySelector(".ax-datepicker__icon")).not.toBeNull();
+  });
 });

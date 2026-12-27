@@ -46,12 +46,40 @@ const datePicker: DocEntry = {
   id: "date-picker",
   title: "DatePicker",
   subtitle: "日期选择",
-  description: "手输 + Floating 月历面板：Enter / Esc、aria-expanded / aria-haspopup；面板复用 Calendar。",
+  description: "手输 + Floating 月历面板（复用 Calendar）：Enter / Esc、aria-expanded / aria-haspopup；日历后缀图标，allowClear 悬停清空，disabledDate 禁用日期，events 事件标注。",
   demos: [
     {
       title: "基本用法",
       code: `<DatePicker defaultValue="2026-01-15" />`,
       render: () => <DatePicker defaultValue="2026-01-15" />,
+    },
+    {
+      title: "允许清空",
+      description: "allowClear：有值时悬停出现清空按钮，清空后 onChange 回调空串。",
+      code: `<DatePicker allowClear defaultValue="2026-01-15" onChange={(d) => console.log(d)} />`,
+      render: () => <DatePicker allowClear defaultValue="2026-01-15" />,
+    },
+    {
+      title: "禁用日期",
+      description: "disabledDate 返回 true 的日期不可选（示例禁用所有周末）。",
+      code: `<DatePicker\n  defaultValue="2026-01-15"\n  disabledDate={(d) => d.getDay() === 0 || d.getDay() === 6}\n/>`,
+      render: () => (
+        <DatePicker
+          defaultValue="2026-01-15"
+          disabledDate={(d) => d.getDay() === 0 || d.getDay() === 6}
+        />
+      ),
+    },
+    {
+      title: "事件标注与禁用状态",
+      description: "events 在面板月历上标注日期；disabled 整体禁用。",
+      code: `<DatePicker defaultValue="2026-01-15" events={["2026-01-08", "2026-01-22"]} />\n<DatePicker disabled placeholder="不可用" />`,
+      render: () => (
+        <div style={{ display: "flex", gap: "var(--space-lg)", alignItems: "center", flexWrap: "wrap" }}>
+          <DatePicker defaultValue="2026-01-15" events={["2026-01-08", "2026-01-22"]} />
+          <DatePicker disabled placeholder="不可用" />
+        </div>
+      ),
     },
   ],
   api: [
@@ -59,11 +87,12 @@ const datePicker: DocEntry = {
       section: "DatePickerProps",
       rows: [
         { name: "value / defaultValue", type: "string", description: "选中的日期（yyyy-mm-dd）" },
-        { name: "onChange", type: "(date: string) => void", description: "选中变化回调" },
-        { name: "events", type: "string[]", description: "透传给面板 Calendar" },
-        { name: "disabledDate", type: "(date: Date) => boolean", description: "透传给面板 Calendar" },
+        { name: "onChange", type: "(date: string) => void", description: "选中变化回调；allowClear 清空时回调空串" },
+        { name: "events", type: "string[]", description: "透传给面板 Calendar 的事件标注日期" },
+        { name: "disabledDate", type: "(date: Date) => boolean", description: "透传给面板 Calendar，返回 true 的日期不可选" },
+        { name: "allowClear", type: "boolean", default: "false", description: "有值时悬停显示清空按钮" },
         { name: "disabled", type: "boolean", description: "禁用" },
-        { name: "placeholder", type: "string", description: "占位文字" },
+        { name: "placeholder", type: "string", default: '"yyyy-mm-dd"', description: "占位文字" },
       ],
     },
   ],
