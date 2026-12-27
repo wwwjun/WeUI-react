@@ -1,5 +1,5 @@
 import {
-  Calendar, DatePicker, Tree, TreeSelect, Cascader, Transfer, Table,
+  Calendar, DatePicker, DateRangePicker, Tree, TreeSelect, Cascader, Transfer, Table,
 } from "../../src/index";
 import type { DocEntry } from "../types";
 
@@ -93,6 +93,51 @@ const datePicker: DocEntry = {
         { name: "allowClear", type: "boolean", default: "false", description: "有值时悬停显示清空按钮" },
         { name: "disabled", type: "boolean", description: "禁用" },
         { name: "placeholder", type: "string", default: '"yyyy-mm-dd"', description: "占位文字" },
+      ],
+    },
+  ],
+};
+
+const rangePicker: DocEntry = {
+  id: "range-picker",
+  title: "RangePicker",
+  subtitle: "日期范围选择",
+  description: "参照 antd：双面板月历联动翻月，第一次选起点、第二次选终点（终点早于起点则重新开始）；选终点期间悬停预览区间；两端均可手输，allowClear 清空。",
+  demos: [
+    {
+      title: "基本用法",
+      code: `<DateRangePicker defaultValue={["2026-01-05", "2026-01-18"]} />`,
+      render: () => <DateRangePicker defaultValue={["2026-01-05", "2026-01-18"]} />,
+    },
+    {
+      title: "允许清空与禁用日期",
+      description: "allowClear 悬停显示清空按钮；disabledDate 禁用周末。",
+      code: `<DateRangePicker allowClear defaultValue={["2026-01-05", "2026-01-18"]}\n  disabledDate={(d) => d.getDay() === 0 || d.getDay() === 6} />`,
+      render: () => (
+        <DateRangePicker
+          allowClear
+          defaultValue={["2026-01-05", "2026-01-18"]}
+          disabledDate={(d) => d.getDay() === 0 || d.getDay() === 6}
+        />
+      ),
+    },
+    {
+      title: "禁用状态",
+      code: `<DateRangePicker disabled placeholder={["开始日期", "结束日期"]} />`,
+      render: () => <DateRangePicker disabled placeholder={["开始日期", "结束日期"]} />,
+    },
+  ],
+  api: [
+    {
+      section: "DateRangePickerProps",
+      rows: [
+        { name: "value / defaultValue", type: "[string, string]", description: "选中的区间 [start, end]（yyyy-mm-dd）" },
+        { name: "onChange", type: "(range: [string, string] | null) => void", description: "区间确认回调；allowClear 清空时回调 null" },
+        { name: "disabledDate", type: "(date: Date) => boolean", description: "返回 true 的日期禁用" },
+        { name: "allowClear", type: "boolean", default: "false", description: "有值时悬停显示清空按钮" },
+        { name: "disabled", type: "boolean", description: "禁用" },
+        { name: "placeholder", type: "[string, string] | string", default: '["开始日期", "结束日期"]', description: "占位文字" },
+        { name: "separator", type: "ReactNode", default: '"~"', description: "起止分隔符" },
       ],
     },
   ],
@@ -416,6 +461,7 @@ const table: DocEntry = {
 export const complexDocs: Record<string, DocEntry> = {
   calendar,
   "date-picker": datePicker,
+  "range-picker": rangePicker,
   tree,
   "tree-select": treeSelect,
   cascader,

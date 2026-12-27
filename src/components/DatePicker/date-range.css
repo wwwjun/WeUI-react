@@ -1,0 +1,124 @@
+/* DateRangePicker：双输入下划线 + 双面板月历（联动翻月、悬停预览） */
+.ax-daterange {
+  position: relative;
+  display: inline-flex;
+  align-items: center;
+}
+
+.ax-daterange__input {
+  box-sizing: border-box;
+  width: var(--datepicker-w);
+  min-height: var(--size-control-md);
+  padding: 0 var(--space-2xs);
+  background: var(--color-surface);
+  border: 0;
+  border-bottom: var(--border-thin) solid var(--color-border);
+  border-radius: 0;
+  font: inherit;
+  font-size: var(--text-sm);
+  font-variant-numeric: tabular-nums;
+  color: var(--color-text);
+  text-align: center;
+}
+
+.ax-daterange__input:first-child {
+  padding-left: var(--space-sm);
+}
+
+.ax-daterange__input::placeholder {
+  color: var(--color-text-muted);
+}
+
+.ax-daterange__input:hover {
+  border-bottom-color: var(--color-border-strong);
+}
+
+.ax-daterange__input:focus-visible {
+  outline: var(--border-medium) solid var(--color-focus-ring);
+  outline-offset: var(--focus-ring-offset);
+}
+
+.ax-daterange__input:disabled {
+  opacity: 0.4;
+  cursor: not-allowed;
+}
+
+.ax-daterange__separator {
+  flex: none;
+  padding: 0 var(--space-2xs);
+  font-size: var(--text-sm);
+  color: var(--color-text-muted);
+}
+
+/* 右端留出图标位 */
+.ax-daterange__input:last-of-type {
+  padding-right: var(--space-lg);
+}
+
+.ax-daterange__icon {
+  position: absolute;
+  right: var(--space-xs);
+  display: inline-flex;
+  color: var(--color-text-muted);
+  pointer-events: none;
+}
+
+/* 清空按钮：可点击；悬停组件时替换日历图标（参照 antd） */
+.ax-daterange__clear {
+  box-sizing: border-box;
+  padding: 0;
+  background: none;
+  border: 0;
+  cursor: pointer;
+  pointer-events: auto;
+  display: none;
+}
+
+.ax-daterange__clear:hover {
+  color: var(--color-text);
+}
+
+.ax-daterange__clear:focus-visible {
+  outline: var(--border-medium) solid var(--color-focus-ring);
+  outline-offset: var(--focus-ring-offset);
+}
+
+.ax-daterange--clearable:hover .ax-daterange__icon:not(.ax-daterange__clear) {
+  display: none;
+}
+
+.ax-daterange--clearable:hover .ax-daterange__clear {
+  display: inline-flex;
+}
+
+/* 浮层面板：双月历并排，中缝 1px 分隔 */
+.ax-daterange__panel {
+  padding: var(--space-md);
+  background: var(--color-surface);
+  border: var(--border-thin) solid var(--color-border);
+  border-radius: var(--radius-lg);
+}
+
+.ax-daterange__calendars {
+  display: flex;
+  gap: var(--space-md);
+}
+
+.ax-daterange__calendars > .ax-calendar + .ax-calendar {
+  padding-left: var(--space-md);
+  border-left: var(--border-thin) solid var(--color-border);
+}
+
+/* 窄屏双面板叠为单列 */
+@media (max-width: 767px) {
+  .ax-daterange__calendars {
+    flex-direction: column;
+  }
+
+  .ax-daterange__calendars > .ax-calendar + .ax-calendar {
+    padding-left: 0;
+    border-left: 0;
+    padding-top: var(--space-md);
+    border-top: var(--border-thin) solid var(--color-border);
+  }
+}

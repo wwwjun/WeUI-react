@@ -102,6 +102,20 @@
   color: var(--color-on-action);
 }
 
+/* 区间中段：muted 底、无圆角，与端点连成色带 */
+.ax-calendar__day--in-range {
+  background: var(--color-surface-muted);
+  border-color: var(--color-surface-muted);
+  border-radius: 0;
+}
+
+/* 导航按钮缺位时的占位，保证标题居中 */
+.ax-calendar__nav-spacer {
+  min-width: var(--size-control-sm);
+  min-height: var(--size-control-sm);
+  flex: none;
+}
+
 .ax-calendar__day--weekend {
   color: var(--color-text-muted);
 }

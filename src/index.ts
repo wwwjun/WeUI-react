@@ -156,6 +156,8 @@ export type { CalendarProps } from "./components/Calendar/Calendar";
 
 export { DatePicker } from "./components/DatePicker/DatePicker";
 export type { DatePickerProps } from "./components/DatePicker/DatePicker";
+export { DateRangePicker } from "./components/DatePicker/DateRangePicker";
+export type { DateRangePickerProps } from "./components/DatePicker/DateRangePicker";
 
 export { Tree } from "./components/Tree/Tree";
 export type { TreeProps, TreeNode } from "./components/Tree/Tree";

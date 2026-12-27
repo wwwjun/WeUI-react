@@ -38,7 +38,7 @@ export const categories: CategoryMeta[] = [
   {
     id: "complex",
     title: "复杂控件",
-    components: ["calendar", "date-picker", "tree", "tree-select", "cascader", "transfer", "table"],
+    components: ["calendar", "date-picker", "range-picker", "tree", "tree-select", "cascader", "transfer", "table"],
   },
   {
     id: "misc",

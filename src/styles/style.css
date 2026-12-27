@@ -58,6 +58,7 @@
 @import "../components/Slider/slider.css";
 @import "../components/Calendar/calendar.css";
 @import "../components/DatePicker/datepicker.css";
+@import "../components/DatePicker/date-range.css";
 @import "../components/Tree/tree.css";
 @import "../components/TreeSelect/treeselect.css";
 @import "../components/Cascader/cascader.css";
