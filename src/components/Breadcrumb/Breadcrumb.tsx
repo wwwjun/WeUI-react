@@ -45,9 +45,12 @@ export function Breadcrumb({
   className,
 }: BreadcrumbProps) {
   const [expanded, setExpanded] = useState(false);
-  const collapsible = items.length > collapseAfter && !expanded;
+  // 折叠需真正隐藏到中间层级（首项 + … + 末两项至少 4 级才有意义），否则全量展示
+  const collapsible = items.length > collapseAfter && items.length >= 4 && !expanded;
 
-  const shown = collapsible ? [items[0], null, items[items.length - 2], items[items.length - 1]] : items;
+  const shown = collapsible
+    ? [items[0], null, ...items.slice(Math.max(1, items.length - 2))]
+    : items;
   const last = items[items.length - 1];
 
   return (

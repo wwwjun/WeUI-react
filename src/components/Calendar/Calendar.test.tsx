@@ -53,4 +53,14 @@ describe("Calendar", () => {
     await userEvent.click(screen.getByRole("button", { name: "上一个月" }));
     expect(screen.getByText("2026 年 7 月")).toBeInTheDocument();
   });
+
+  it("Home / End：本月首日与末日（跨 2 月 28 天）", () => {
+    const onChange = vi.fn();
+    render(<Calendar defaultValue="2026-02-10" onChange={onChange} />);
+    const grid = document.querySelector("[role='grid']")!;
+    fireEvent.keyDown(grid.querySelector("[tabindex='0']")!, { key: "Home" });
+    expect(onChange).toHaveBeenLastCalledWith("2026-02-01");
+    fireEvent.keyDown(document.querySelector("[tabindex='0']")!, { key: "End" });
+    expect(onChange).toHaveBeenLastCalledWith("2026-02-28");
+  });
 });

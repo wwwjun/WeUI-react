@@ -77,4 +77,18 @@ describe("Breadcrumb", () => {
     render(<Breadcrumb items={six} collapseAfter={2} expandLabel="展开更多层级" />);
     expect(screen.getByRole("button", { name: "展开更多层级" })).toBeInTheDocument();
   });
+
+  it("小折叠阈值（length < 4）：不折叠、首项不重复渲染", () => {
+    const three = [
+      { key: "a", title: "一级", href: "#a" },
+      { key: "b", title: "二级", href: "#b" },
+      { key: "c", title: "三级", href: "#c" },
+    ];
+    render(<Breadcrumb items={three} collapseAfter={2} />);
+    // 全量渲染且无重复
+    expect(screen.getAllByText("一级").length).toBe(1);
+    expect(screen.getAllByText("二级").length).toBe(1);
+    expect(screen.getAllByText("三级").length).toBe(1);
+    expect(screen.queryByRole("button", { name: "展开被折叠的层级" })).toBeNull();
+  });
 });

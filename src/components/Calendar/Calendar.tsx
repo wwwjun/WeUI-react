@@ -64,10 +64,9 @@ export function Calendar(props: CalendarProps) {
       moveAndCommit(addDays(current, step[event.key]!));
     } else if (event.key === "Home" || event.key === "End") {
       event.preventDefault();
-      // Home/End：本月首日 / 末日
-      const dir = event.key === "Home" ? 0 : 1;
-      const first = new Date(view.year, view.month, 1 + dir);
-      moveAndCommit(first);
+      // Home/End：本月首日 / 末日（末日 = 次月 0 号）
+      const date = event.key === "Home" ? new Date(view.year, view.month, 1) : new Date(view.year, view.month + 1, 0);
+      moveAndCommit(date);
     } else if (event.key === "PageUp" || event.key === "PageDown") {
       event.preventDefault();
       setView((v) => {
