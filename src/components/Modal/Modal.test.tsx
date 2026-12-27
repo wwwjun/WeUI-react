@@ -92,4 +92,21 @@ describe("Modal", () => {
     render(<Modal open title="题跋" footer={<button type="button">保存</button>}>内容</Modal>);
     expect(screen.getByRole("button", { name: "保存" })).toBeInTheDocument();
   });
+  it("container：遮罩与面板渲染进容器且带 contained 类；不锁 body 滚动", () => {
+    const host = document.createElement("div");
+    document.body.appendChild(host);
+    host.style.position = "relative";
+    render(
+      <Modal open title="题跋" container={() => host}>
+        <p>内容</p>
+      </Modal>,
+    );
+    const scrim = host.querySelector(".ax-modal__scrim--contained");
+    const dialog = host.querySelector('[role="dialog"]');
+    expect(scrim).not.toBeNull();
+    expect(dialog).not.toBeNull();
+    // body 没有被加滚动锁样式
+    expect(document.body.style.overflow).toBe("");
+    host.remove();
+  });
 });

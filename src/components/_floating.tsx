@@ -29,11 +29,18 @@ export type CloseReason = "escape" | "outside";
 /** 同一根浮层及其内嵌套的浮层共享一个根标识，用于区分「点击外部」与「点击内层浮层」 */
 const RootContext = createContext<string | null>(null);
 
-/** 渲染到 <body> 末尾；首次渲染返回空，保证服务端渲染安全 */
-export function Portal({ children }: { children: ReactNode }) {
+/** 渲染到 <body> 末尾；传 container 时渲染到该容器内（容器内定位模式）；首次渲染返回空，保证服务端渲染安全 */
+export function Portal({ children, container }: { children: ReactNode; container?: () => HTMLElement | null }) {
   const [mounted, setMounted] = useState(false);
-  useEffect(() => setMounted(true), []);
-  return mounted ? createPortal(children, document.body) : null;
+  const [host, setHost] = useState<HTMLElement | null>(null);
+  useEffect(() => {
+    setMounted(true);
+    if (container) setHost(container());
+    // container 为调用方传入的 getter，只在挂载时取一次
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, []);
+  const target = container ? host : document.body;
+  return mounted && target ? createPortal(children, target) : null;
 }
 
 export interface FloatingProps extends Omit<HTMLAttributes<HTMLDivElement>, "id"> {
@@ -222,6 +229,8 @@ export interface ModalLayerOptions {
   /** 打开时聚焦的元素；缺省为面板内第一个可聚焦元素 */
   initialFocus?: HTMLElement | null;
   closeOnEscape?: boolean;
+  /** 是否锁定 body 滚动；容器内渲染（局部模态）时应关闭，默认 true */
+  lockScroll?: boolean;
 }
 
 /**
@@ -246,7 +255,7 @@ export function useModalLayer(open: boolean, options: ModalLayerOptions) {
   useEffect(() => {
     if (!open || !panel) return;
     const closeOnEscape = options.closeOnEscape ?? true;
-    const releaseScroll = lockScroll();
+    const releaseScroll = options.lockScroll === false ? () => undefined : lockScroll();
     const releaseFocus = trapFocus(panel, { initialFocus: options.initialFocus ?? null });
     const onDocKey = (event: KeyboardEvent) => {
       if (event.key !== "Escape" || event.defaultPrevented || !closeOnEscape) return;

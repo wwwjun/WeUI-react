@@ -92,4 +92,14 @@ describe("Toast", () => {
     render(<Toast open content="无类型" />);
     expect(screen.getByRole("status").querySelector(".ax-toast__icon")).toBeNull();
   });
+  it("container：portal 进容器且定位类改为 contained", () => {
+    const host = document.createElement("div");
+    document.body.appendChild(host);
+    host.style.position = "relative";
+    render(<Toast open content="画布内提示" container={() => host} />);
+    const toast = host.querySelector(".ax-toast--contained");
+    expect(toast).not.toBeNull();
+    expect(toast!.textContent).toContain("画布内提示");
+    host.remove();
+  });
 });

@@ -49,4 +49,16 @@ describe("Notification", () => {
     expect(onClose).toHaveBeenCalledTimes(1);
     expect(screen.queryByRole("status")).toBeNull();
   });
+  it("container：堆叠容器建在调用方元素内（absolute）", () => {
+    const host = document.createElement("div");
+    document.body.appendChild(host);
+    host.style.position = "relative";
+    render(<Notification defaultOpen title="画布内通知" container={() => host} />);
+    const stack = host.querySelector(":scope > .ax-notification-stack--contained");
+    expect(stack).not.toBeNull();
+    expect(stack!.contains(screen.getByRole("status"))).toBe(true);
+    // 视口级共享 host 未被创建
+    expect(document.getElementById("ax-notification-stack")).toBeNull();
+    host.remove();
+  });
 });

@@ -44,6 +44,11 @@
   transform: translate(-50%, -50%);
 }
 
+/* 容器内渲染：定位降级为 absolute（容器需 position:relative），偏移语义不变 */
+.ax-toast--contained {
+  position: absolute;
+}
+
 /* 关闭按钮：无边框文字钮，悬停转 action 色 */
 .ax-toast__close {
   appearance: none;

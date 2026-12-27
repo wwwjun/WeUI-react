@@ -22,6 +22,8 @@ export interface ModalProps {
   width?: number | string;
   /** 点击遮罩关闭，默认 true */
   closeOnScrim?: boolean;
+  /** 容器内渲染：传入后遮罩与面板只覆盖该容器（absolute 定位，容器需 position:relative），不锁 body 滚动 */
+  container?: () => HTMLElement | null;
   className?: string;
 }
 
@@ -43,20 +45,21 @@ export function Modal(props: ModalProps) {
     footer,
     width,
     closeOnScrim = true,
+    container,
     className,
   } = props;
   const titleId = useId();
   const panelRef = useRef<HTMLElement | null>(null);
-  const modal = useModalLayer(open, { panelRef, onClose: () => onCancel?.() });
+  const modal = useModalLayer(open, { panelRef, onClose: () => onCancel?.(), lockScroll: !container });
 
   const close = () => onCancel?.();
 
   if (!open) return null;
 
   return (
-    <Portal>
+    <Portal container={container}>
       <div
-        className="ax-modal__scrim"
+        className={cx("ax-modal__scrim", container && "ax-modal__scrim--contained")}
         onClick={closeOnScrim ? close : undefined}
         aria-hidden="true"
       />
@@ -69,7 +72,7 @@ export function Modal(props: ModalProps) {
         aria-modal="true"
         aria-labelledby={title !== undefined ? titleId : undefined}
         onKeyDown={modal.onKeyDown}
-        className={cx("ax-modal", className)}
+        className={cx("ax-modal", container && "ax-modal--contained", className)}
         style={width !== undefined ? { width } : undefined}
       >
         {confirm ? (

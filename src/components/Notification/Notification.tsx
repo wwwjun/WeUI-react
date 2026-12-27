@@ -15,11 +15,24 @@ export interface NotificationProps {
   /** 自动关闭毫秒数，默认 8000 */
   duration?: number;
   onClose?: () => void;
+  /** 容器内渲染：传入后堆叠容器建在该元素内（absolute 定位，容器需 position:relative），不再固定到视口右上 */
+  container?: () => HTMLElement | null;
   className?: string;
 }
 
-/** 右上堆叠容器：多个 Notification 共用，天然堆叠 */
-function ensureStackHost(): HTMLElement {
+/** 右上堆叠容器：多个 Notification 共用，天然堆叠；传 container 时建在容器内（absolute 定位） */
+function ensureStackHost(container?: () => HTMLElement | null): HTMLElement {
+  const parent: HTMLElement | null = container ? container() : document.body;
+  if (container && parent) {
+    // 容器内：按类查找复用（多个 Notification 共享同一堆叠容器）
+    let inner = parent.querySelector<HTMLElement>(":scope > .ax-notification-stack");
+    if (!inner) {
+      inner = document.createElement("div");
+      inner.className = "ax-notification-stack ax-notification-stack--contained";
+      parent.appendChild(inner);
+    }
+    return inner;
+  }
   let host = document.getElementById("ax-notification-stack");
   if (!host) {
     host = document.createElement("div");
@@ -45,6 +58,7 @@ export function Notification(props: NotificationProps) {
     onOpenChange,
     duration = 8000,
     onClose,
+    container,
     className,
   } = props;
   const [open, setOpen] = useControllableState<boolean>(openProp, defaultOpen ?? false, onOpenChange);
@@ -84,19 +98,21 @@ export function Notification(props: NotificationProps) {
     </div>
   );
 
-  return <StackPortal>{panel}</StackPortal>;
+  return <StackPortal container={container}>{panel}</StackPortal>;
 }
 
-/** 渲染到右上堆叠容器；首次渲染返回空，保证服务端渲染安全 */
-function StackPortal({ children }: { children: ReactNode }) {
+/** 渲染到右上堆叠容器；传 container 时容器建在调用方元素内；首次渲染返回空，保证服务端渲染安全 */
+function StackPortal({ children, container }: { children: ReactNode; container?: () => HTMLElement | null }) {
   const [host, setHost] = useState<HTMLElement | null>(null);
   useEffect(() => {
-    setHost(ensureStackHost());
+    setHost(ensureStackHost(container));
     return () => {
       // 组件全部卸载后移除容器
-      const current = document.getElementById("ax-notification-stack");
+      const current = document.getElementById("ax-notification-stack") ?? container?.()?.querySelector(":scope > .ax-notification-stack");
       if (current && current.childElementCount === 0) current.remove();
     };
+    // container 为调用方传入的 getter，只在挂载时取一次
+    // eslint-disable-next-line react-hooks/exhaustive-deps
   }, []);
   return host ? createPortal(children, host) : null;
 }

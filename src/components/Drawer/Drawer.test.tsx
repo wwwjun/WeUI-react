@@ -58,4 +58,20 @@ describe("Drawer", () => {
     await userEvent.keyboard("{Escape}");
     expect(document.activeElement).toBe(screen.getByRole("button", { name: "打开" }));
   });
+  it("container：遮罩与抽屉渲染进容器且带 contained 类；不锁 body 滚动", () => {
+    const host = document.createElement("div");
+    document.body.appendChild(host);
+    host.style.position = "relative";
+    render(
+      <Drawer open title="画卷清单" onClose={() => {}} container={() => host}>
+        内容
+      </Drawer>,
+    );
+    expect(host.querySelector(".ax-drawer__scrim--contained")).not.toBeNull();
+    const dialog = host.querySelector('[role="dialog"]');
+    expect(dialog).not.toBeNull();
+    expect(dialog).toHaveClass("ax-drawer--contained");
+    expect(document.body.style.overflow).toBe("");
+    host.remove();
+  });
 });

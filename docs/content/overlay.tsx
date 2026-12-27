@@ -1,4 +1,4 @@
-import { useState } from "react";
+import { useRef, useState } from "react";
 import {
   Dropdown, Tooltip, Popover, Popconfirm, Select, Modal, Drawer,
   Toast, Notification, Button, Paragraph, Icon,
@@ -216,17 +216,34 @@ const select: DocEntry = {
 function ModalDemo() {
   const [open, setOpen] = useState(false);
   const [confirm, setConfirm] = useState(false);
+  const boxRef = useRef<HTMLDivElement | null>(null);
   return (
-    <>
+    <div ref={boxRef} className="doc-overlay-box">
       <Button onClick={() => setOpen(true)}>打开对话框</Button>
       <Button variant="ghost" onClick={() => setConfirm(true)}>确认形态</Button>
-      <Modal open={open} title="题跋考证" footer={<Button onClick={() => setOpen(false)}>关闭</Button>} onCancel={() => setOpen(false)}>
+      <p>遮罩与面板只在画布内（container），不锁页面滚动。</p>
+      <Modal
+        container={() => boxRef.current}
+        open={open}
+        title="题跋考证"
+        footer={<Button onClick={() => setOpen(false)}>关闭</Button>}
+        onCancel={() => setOpen(false)}
+      >
         <Paragraph>此卷经明人重裱，原签已失。</Paragraph>
       </Modal>
-      <Modal open={confirm} title="删除画卷？" confirm danger okText="删除" onOk={() => setConfirm(false)} onCancel={() => setConfirm(false)}>
+      <Modal
+        container={() => boxRef.current}
+        open={confirm}
+        title="删除画卷？"
+        confirm
+        danger
+        okText="删除"
+        onOk={() => setConfirm(false)}
+        onCancel={() => setConfirm(false)}
+      >
         <Paragraph>删除后不可恢复。</Paragraph>
       </Modal>
-    </>
+    </div>
   );
 }
 
@@ -257,6 +274,7 @@ const modal: DocEntry = {
         { name: "footer", type: "ReactNode", description: "底部操作插槽（非确认形态）" },
         { name: "width", type: "number | string", default: "480", description: "面板宽度，≤ 480" },
         { name: "closeOnScrim", type: "boolean", default: "true", description: "点击遮罩关闭" },
+        { name: "container", type: "() => HTMLElement", description: "容器内渲染：遮罩与面板只覆盖该容器（absolute），不锁 body 滚动；缺省 fixed 全屏" },
       ],
     },
   ],
@@ -264,13 +282,21 @@ const modal: DocEntry = {
 
 function DrawerDemo() {
   const [open, setOpen] = useState(false);
+  const boxRef = useRef<HTMLDivElement | null>(null);
   return (
-    <>
+    <div ref={boxRef} className="doc-overlay-box">
       <Button onClick={() => setOpen(true)}>打开侧栏</Button>
-      <Drawer open={open} title="画卷清单" onClose={() => setOpen(false)} footer={<Button variant="primary" onClick={() => setOpen(false)}>完成</Button>}>
+      <p>抽屉从画布右侧滑入（container），不遮盖文档页。</p>
+      <Drawer
+        container={() => boxRef.current}
+        open={open}
+        title="画卷清单"
+        onClose={() => setOpen(false)}
+        footer={<Button variant="primary" onClick={() => setOpen(false)}>完成</Button>}
+      >
         <Paragraph>共 12 卷，其中 3 卷待修复。</Paragraph>
       </Drawer>
-    </>
+    </div>
   );
 }
 
@@ -297,6 +323,7 @@ const drawer: DocEntry = {
         { name: "footer", type: "ReactNode", description: "底部操作插槽" },
         { name: "placement", type: '"left" | "right"', default: '"right"', description: "侧滑方向" },
         { name: "closeOnScrim", type: "boolean", default: "true", description: "点击遮罩关闭" },
+        { name: "container", type: "() => HTMLElement", description: "容器内渲染：遮罩与抽屉只覆盖该容器（absolute），不锁 body 滚动；缺省 fixed 全屏" },
       ],
     },
   ],
@@ -305,21 +332,26 @@ const drawer: DocEntry = {
 function ToastDemo() {
   const [key, setKey] = useState(0);
   const [type, setType] = useState<"success" | "danger" | "warning" | "info">("success");
+  const boxRef = useRef<HTMLDivElement | null>(null);
   const show = (t: "success" | "danger" | "warning" | "info") => {
     setType(t);
     setKey((k) => k + 1);
   };
   return (
-    <div style={{ display: "flex", gap: "var(--space-sm)", flexWrap: "wrap" }}>
-      <Button onClick={() => show("success")}>成功</Button>
-      <Button variant="danger" onClick={() => show("danger")}>失败</Button>
-      <Button variant="ghost" onClick={() => show("warning")}>警告</Button>
-      <Button variant="ghost" onClick={() => show("info")}>提示</Button>
+    <div ref={boxRef} className="doc-overlay-box">
+      <div style={{ display: "flex", gap: "var(--space-sm)", flexWrap: "wrap" }}>
+        <Button onClick={() => show("success")}>成功</Button>
+        <Button variant="danger" onClick={() => show("danger")}>失败</Button>
+        <Button variant="ghost" onClick={() => show("warning")}>警告</Button>
+        <Button variant="ghost" onClick={() => show("info")}>提示</Button>
+      </div>
+      <p>Toast 出现在画布底部居中（container）。</p>
       {key > 0 && (
         <Toast
           key={key}
           defaultOpen
           type={type}
+          container={() => boxRef.current}
           content={
             type === "success" ? "已保存到草稿箱"
             : type === "danger" ? "保存失败，请重试"
@@ -335,17 +367,21 @@ function ToastDemo() {
 
 function ToastAdvancedDemo() {
   const [key, setKey] = useState(0);
+  const boxRef = useRef<HTMLDivElement | null>(null);
   const show = () => setKey((k) => k + 1);
   return (
-    <div style={{ display: "flex", gap: "var(--space-sm)", flexWrap: "wrap" }}>
-      <Button variant="ghost" onClick={show}>顶部提示</Button>
-      <Button variant="ghost" onClick={show}>屏幕正中</Button>
-      <Button variant="ghost" onClick={show}>不自动消失</Button>
+    <div ref={boxRef} className="doc-overlay-box">
+      <div style={{ display: "flex", gap: "var(--space-sm)", flexWrap: "wrap" }}>
+        <Button variant="ghost" onClick={show}>顶部提示</Button>
+        <Button variant="ghost" onClick={show}>画布正中</Button>
+        <Button variant="ghost" onClick={show}>不自动消失</Button>
+      </div>
       {key > 0 && (
         <Toast
           key={key}
           defaultOpen
           closable
+          container={() => boxRef.current}
           duration={key % 3 === 0 ? 0 : 3000}
           position={key % 3 === 1 ? "top" : key % 3 === 2 ? "center" : "bottom"}
           offset={key % 3 === 1 ? 24 : undefined}
@@ -388,6 +424,7 @@ const toast: DocEntry = {
         { name: "position", type: '"bottom" | "top" | "center"', default: '"bottom"', description: "出现位置：底部居中 / 顶部居中 / 屏幕正中" },
         { name: "offset", type: "number | string", description: "距对应屏幕边缘的偏移（数字按 px；center 时忽略），默认主题 space-lg" },
         { name: "type", type: '"success" | "danger" | "warning" | "info"', description: "状态类型：显示前置彩色图标" },
+        { name: "container", type: "() => HTMLElement", description: "容器内渲染：定位由 fixed 改为 absolute（容器需 position:relative）；缺省 fixed 视口" },
         { name: "closable", type: "boolean", default: "false", description: "显示右侧关闭按钮（aria-label=关闭）" },
       ],
     },
@@ -397,18 +434,23 @@ const toast: DocEntry = {
 function NotificationDemo() {
   const [key, setKey] = useState(0);
   const [type, setType] = useState<"success" | "danger">("success");
+  const boxRef = useRef<HTMLDivElement | null>(null);
   const show = (t: "success" | "danger") => {
     setType(t);
     setKey((k) => k + 1);
   };
   return (
-    <div style={{ display: "flex", gap: "var(--space-sm)", flexWrap: "wrap" }}>
-      <Button variant="ghost" onClick={() => show("success")}>成功通知</Button>
-      <Button variant="danger" onClick={() => show("danger")}>错误通知</Button>
+    <div ref={boxRef} className="doc-overlay-box">
+      <div style={{ display: "flex", gap: "var(--space-sm)", flexWrap: "wrap" }}>
+        <Button variant="ghost" onClick={() => show("success")}>成功通知</Button>
+        <Button variant="danger" onClick={() => show("danger")}>错误通知</Button>
+      </div>
+      <p>通知堆叠在画布右上角（container），多次点击可堆叠。</p>
       {key > 0 && (
         <Notification
           key={key}
           defaultOpen
+          container={() => boxRef.current}
           type={type}
           title={type === "success" ? "画卷已生成" : "生成失败"}
           content={type === "success" ? "点击查看详情。" : "网络超时，请稍后重试。"}
@@ -443,6 +485,7 @@ const notification: DocEntry = {
         { name: "onOpenChange", type: "(open: boolean) => void", description: "显示状态变化回调" },
         { name: "duration", type: "number", default: "8000", description: "自动关闭毫秒数" },
         { name: "onClose", type: "() => void", description: "关闭回调" },
+        { name: "container", type: "() => HTMLElement", description: "容器内渲染：堆叠容器建在该元素内（absolute）；缺省 fixed 视口右上" },
       ],
     },
   ],

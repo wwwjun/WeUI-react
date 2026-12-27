@@ -31,6 +31,8 @@ export interface ToastProps {
   offset?: number | string;
   /** 状态类型：显示前置彩色图标（success ✓ / danger ⊗ / warning ⚠ / info ⓘ） */
   type?: ToastType;
+  /** 容器内渲染：传入后 portal 到该容器，定位由 fixed 改为 absolute（容器需 position:relative），不再弹到视口 */
+  container?: () => HTMLElement | null;
   /** 显示右侧关闭按钮 */
   closable?: boolean;
   className?: string;
@@ -50,6 +52,7 @@ export function Toast(props: ToastProps) {
     position = "bottom",
     offset,
     type,
+    container,
     closable = false,
     className,
   } = props;
@@ -69,10 +72,15 @@ export function Toast(props: ToastProps) {
       : undefined;
 
   return (
-    <Portal>
+    <Portal container={container}>
       <div
         role="status"
-        className={cx("ax-toast", position !== "bottom" && `ax-toast--${position}`, className)}
+        className={cx(
+          "ax-toast",
+          position !== "bottom" && `ax-toast--${position}`,
+          container && "ax-toast--contained",
+          className,
+        )}
         style={style}
       >
         {type ? (

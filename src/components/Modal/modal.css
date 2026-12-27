@@ -22,6 +22,16 @@
   z-index: var(--z-modal);
 }
 
+/* 容器内渲染：遮罩与面板只覆盖容器（容器需 position:relative），不锁 body 滚动 */
+.ax-modal__scrim--contained {
+  position: absolute;
+}
+
+.ax-modal--contained {
+  position: absolute;
+  max-height: calc(100% - var(--space-lg) * 2);
+}
+
 .ax-modal__title {
   margin-bottom: var(--space-sm);
   font-family: var(--font-heading);

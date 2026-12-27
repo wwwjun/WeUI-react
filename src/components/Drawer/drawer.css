@@ -38,6 +38,16 @@
   border-bottom-right-radius: var(--radius-lg);
 }
 
+/* 容器内渲染：遮罩与抽屉只覆盖容器（容器需 position:relative），不锁 body 滚动 */
+.ax-drawer__scrim--contained {
+  position: absolute;
+}
+
+.ax-drawer--contained {
+  position: absolute;
+  max-width: calc(100% - var(--space-lg));
+}
+
 .ax-drawer__head {
   display: flex;
   align-items: center;

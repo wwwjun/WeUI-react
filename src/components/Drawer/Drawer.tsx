@@ -13,6 +13,8 @@ export interface DrawerProps {
   placement?: "left" | "right";
   /** 点击遮罩关闭，默认 true */
   closeOnScrim?: boolean;
+  /** 容器内渲染：传入后遮罩与抽屉只覆盖该容器（absolute 定位，容器需 position:relative），不锁 body 滚动 */
+  container?: () => HTMLElement | null;
   className?: string;
 }
 
@@ -21,17 +23,17 @@ export interface DrawerProps {
  * 关闭按钮、Esc、遮罩点击三条路径齐全；焦点锁定、焦点回原位。
  */
 export function Drawer(props: DrawerProps) {
-  const { open, title, children, onClose, footer, placement = "right", closeOnScrim = true, className } = props;
+  const { open, title, children, onClose, footer, placement = "right", closeOnScrim = true, container, className } = props;
   const titleId = useId();
   const panelRef = useRef<HTMLElement | null>(null);
-  const drawer = useModalLayer(open, { panelRef, onClose });
+  const drawer = useModalLayer(open, { panelRef, onClose, lockScroll: !container });
 
   if (!open) return null;
 
   return (
-    <Portal>
+    <Portal container={container}>
       <div
-        className="ax-drawer__scrim"
+        className={cx("ax-drawer__scrim", container && "ax-drawer__scrim--contained")}
         onClick={closeOnScrim ? onClose : undefined}
         aria-hidden="true"
       />
@@ -45,7 +47,7 @@ export function Drawer(props: DrawerProps) {
         aria-labelledby={title !== undefined ? titleId : undefined}
         onKeyDown={drawer.onKeyDown}
         data-placement={placement}
-        className={cx("ax-drawer", className)}
+        className={cx("ax-drawer", container && "ax-drawer--contained", className)}
       >
         <div className="ax-drawer__head">
           {title !== undefined ? (
