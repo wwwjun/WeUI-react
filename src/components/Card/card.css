@@ -25,10 +25,11 @@
 }
 
 /* 主体：内边距 20 / 32 / 48 三档 */
+/* 主体：标题与正文间距 12 */
 .ax-card__body {
   display: flex;
   flex-direction: column;
-  gap: var(--space-xs);
+  gap: var(--space-sm);
   padding: var(--card-pad-md);
   flex: 1 1 auto;
 }
@@ -70,12 +71,12 @@
   line-height: var(--leading-normal);
 }
 
-/* 操作行：1px 上边 + 12px 文字按钮（悬停转 action），最多 3 个 */
+/* 操作行：1px 上边 + 12px 文字按钮（悬停转 action），最多 3 个；上下 12 与正文留白对称 */
 .ax-card__actions {
   display: flex;
   align-items: center;
   gap: var(--card-action-gap);
-  padding: var(--space-xs) var(--card-pad-md);
+  padding: var(--space-sm) var(--card-pad-md);
   border-top: var(--border-thin) solid var(--color-border);
   font-size: var(--text-xs);
   flex-shrink: 0;
@@ -98,7 +99,7 @@
   display: flex;
   align-items: center;
   justify-content: center;
-  padding: var(--space-xs) 0;
+  padding: var(--space-sm) 0;
 }
 
 .ax-card__actions--equal > span + span {
