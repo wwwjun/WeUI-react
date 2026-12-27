@@ -1,5 +1,7 @@
 import { useState, type KeyboardEvent, type ReactNode } from "react";
 import { cx } from "../../utils";
+import { Dropdown } from "../Dropdown/Dropdown";
+import { Icon } from "../Icon/Icon";
 
 export interface PaginationProps {
   total: number;
@@ -50,6 +52,7 @@ const DEFAULT_PAGE_SIZE_OPTIONS = [10, 20, 50];
 /**
  * Pagination · 文字页码 + 1px 下划线标当前；
  * 组成：总数 → 竖线 → 页码组 → 竖线 → 每页条数 → 竖线 → 跳转；> 7 页折叠。
+ * 每页条数为 Dropdown 下拉（当前项勾选）；跳转输入为下划线风格；各控件高度与页码文字对齐。
  * 省略号可点击（步长默认 5），hover 显示快速翻页方向；hideOnSinglePage 单页隐藏。
  */
 export function Pagination({
@@ -185,18 +188,20 @@ export function Pagination({
       </button>
 
       <span className="ax-pagination__sep" aria-hidden="true" />
-      <select
-        className="ax-pagination__size"
-        aria-label="每页条数"
-        value={size}
-        onChange={(event) => changeSize(Number(event.target.value))}
-      >
-        {pageSizeOptions.map((option) => (
-          <option key={option} value={option}>
-            {option} 条/页
-          </option>
-        ))}
-      </select>
+      <Dropdown
+        arrow
+        items={pageSizeOptions.map((option) => ({
+          key: String(option),
+          label: `${option} 条/页`,
+          icon: option === size ? <Icon name="check" size="sm" aria-hidden="true" /> : undefined,
+        }))}
+        onSelect={(key) => changeSize(Number(key))}
+        trigger={
+          <button type="button" className="ax-pagination__size" aria-label="每页条数">
+            {`${size} 条/页`}
+          </button>
+        }
+      />
 
       {showJump ? (
         <>

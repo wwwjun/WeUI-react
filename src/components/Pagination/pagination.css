@@ -108,21 +108,48 @@
   display: inline;
 }
 
-/* 每页条数 */
+/* 每页条数：文字触发器 + Dropdown 箭头（宋式「文字 + 细下划线」语言，高度与页码一致） */
 .ax-pagination__size {
-  box-sizing: border-box;
-  height: var(--size-control-sm);
-  padding: 0 var(--space-2xs);
-  border: var(--border-thin) solid var(--color-border);
-  border-radius: var(--radius-none);
-  background: var(--color-surface);
-  color: var(--color-text);
+  appearance: none;
+  margin: 0;
+  padding: var(--space-2xs) var(--space-2xs);
+  border: 0;
+  border-bottom: var(--border-thin) solid transparent;
+  background: none;
+  color: var(--color-text-muted);
   font: inherit;
   font-size: var(--text-xs);
+  line-height: 1.4;
+  white-space: nowrap;
   cursor: pointer;
+  transition: color var(--motion-fast) var(--ease);
 }
 
-/* 跳转：48px 等宽输入 */
+.ax-pagination__size:hover {
+  color: var(--color-text);
+}
+
+.ax-pagination__size:focus-visible {
+  outline: var(--focus-ring-width) solid var(--color-focus-ring);
+  outline-offset: var(--focus-ring-offset);
+}
+
+/* Dropdown 箭头与触发器文字同色，展开旋转由 .ax-dropdown__arrow--open 负责 */
+.ax-pagination .ax-dropdown__trigger {
+  display: inline-flex;
+  align-items: center;
+}
+
+.ax-pagination .ax-dropdown__arrow {
+  color: var(--color-text-muted);
+  transition: transform var(--motion-base) var(--ease), color var(--motion-fast) var(--ease);
+}
+
+.ax-pagination .ax-dropdown__trigger:hover .ax-dropdown__arrow {
+  color: var(--color-text);
+}
+
+/* 跳转：48px 等宽下划线输入，高度与页码文字一致 */
 .ax-pagination__jump-label {
   display: inline-flex;
   align-items: center;
@@ -133,15 +160,16 @@
 .ax-pagination__jump {
   box-sizing: border-box;
   width: var(--pagination-jump);
-  height: var(--size-control-sm);
-  padding: 0 var(--space-2xs);
-  border: var(--border-thin) solid var(--color-border);
-  border-radius: var(--radius-none);
-  background: var(--color-surface);
+  padding: var(--space-2xs) 0;
+  border: 0;
+  border-bottom: var(--border-thin) solid var(--color-border-strong);
+  border-radius: 0;
+  background: none;
   color: var(--color-text);
   font-family: var(--font-mono);
   font-variant-numeric: tabular-nums;
   font-size: var(--text-xs);
+  line-height: 1.4;
   text-align: center;
 }
 

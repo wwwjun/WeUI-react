@@ -82,12 +82,16 @@ describe("Pagination", () => {
     expect(screen.getByText("第 81-86 条 / 共 86 条")).toBeInTheDocument();
   });
 
-  it("每页条数切换后总页数随之变化并回到第 1 页", async () => {
+  it("每页条数切换（Dropdown）：当前项带勾选，切换后总页数变化并回到第 1 页", async () => {
     const onChange = vi.fn();
     render(<Pagination total={168} onChange={onChange} />);
-    await userEvent.selectOptions(screen.getByRole("combobox", { name: "每页条数" }), "50");
+    await userEvent.click(screen.getByRole("button", { name: "每页条数" }));
+    expect(screen.getByRole("menuitem", { name: "10 条/页" })).toBeInTheDocument();
+    await userEvent.click(screen.getByRole("menuitem", { name: "50 条/页" }));
     expect(onChange).toHaveBeenCalledWith(1, 50);
     expect(screen.getByText("共 168 条")).toBeInTheDocument();
+    // 关闭后触发器文案更新
+    expect(screen.getByRole("button", { name: "每页条数" })).toHaveTextContent("50 条/页");
   });
 
   it("跳转输入回车跳页并夹取范围", async () => {
