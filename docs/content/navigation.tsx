@@ -111,7 +111,8 @@ const pagination: DocEntry = {
   id: "pagination",
   title: "Pagination",
   subtitle: "分页",
-  description: "总数 / 页码 / 每页条数 / 跳转四段式，16px 竖线分隔；>7 页折叠为 首末 + 当前 ±1。",
+  description:
+    "总数 / 页码 / 每页条数 / 跳转四段式，16px 竖线分隔；>7 页折叠为 首末 + 当前 ±2；省略号可点（前后快翻 5 页，hover 显示 « / »）。",
   demos: [
     {
       title: "四段式",
@@ -120,9 +121,35 @@ const pagination: DocEntry = {
       block: true,
     },
     {
+      title: "折叠与可点省略号",
+      description: "超过 7 页折叠；点击「…」向前 / 向后快翻 5 页（hover 显示 « / »），步长可用 ellipsisStep 调整。",
+      code: `<Pagination total={500} defaultCurrent={9} defaultPageSize={10} />`,
+      render: () => <Pagination total={500} defaultCurrent={9} defaultPageSize={10} />,
+      block: true,
+    },
+    {
+      title: "自定义总数文案",
+      description: "showTotal 接收 (total, range)，range 为当前页条目区间。",
+      code: `<Pagination total={86} showTotal={(total, range) => \`第 \${range[0]}-\${range[1]} 条 / 共 \${total} 条\`} />`,
+      render: () => (
+        <Pagination
+          total={86}
+          showTotal={(t, range) => `第 ${range[0]}-${range[1]} 条 / 共 ${t} 条`}
+        />
+      ),
+      block: true,
+    },
+    {
       title: "自定义每页条数选项",
       code: `<Pagination total={86} pageSizeOptions={[10, 20, 50]} />`,
       render: () => <Pagination total={86} pageSizeOptions={[10, 20, 50]} />,
+      block: true,
+    },
+    {
+      title: "单页隐藏",
+      description: "hideOnSinglePage：只有一页时整个分页不渲染（下方 total=8，无分页）。",
+      code: `<Pagination total={8} hideOnSinglePage />`,
+      render: () => <Pagination total={8} hideOnSinglePage />,
       block: true,
     },
   ],
@@ -135,9 +162,12 @@ const pagination: DocEntry = {
         { name: "pageSize / defaultPageSize", type: "number", description: "受控 / 非受控每页条数" },
         { name: "pageSizeOptions", type: "number[]", description: "每页条数选项" },
         { name: "onChange", type: "(page, pageSize) => void", description: "页码或每页条数变化时回调；每页条数变化回第 1 页" },
-        { name: "foldAfter", type: "number", default: "7", description: "页码折叠阈值：>7 页折叠为 首末 + 当前 ±1" },
+        { name: "foldAfter", type: "number", default: "7", description: "页码折叠阈值：>7 页折叠为 首末 + 当前 ±2" },
         { name: "showJump", type: "boolean", default: "true", description: "是否显示跳转输入（48px 等宽，回车跳页）" },
         { name: "jumpLabel", type: "string", description: "跳转输入的可访问名称" },
+        { name: "showTotal", type: "(total, range) => ReactNode", description: "自定义总数文案；range 为当前页条目区间 [起, 止]" },
+        { name: "hideOnSinglePage", type: "boolean", default: "false", description: "只有一页时隐藏整个分页" },
+        { name: "ellipsisStep", type: "number", default: "5", description: "点击省略号向前 / 向后翻的页数；0 表示省略号不可点" },
       ],
     },
   ],

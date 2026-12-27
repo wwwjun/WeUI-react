@@ -42,8 +42,44 @@ describe("Pagination", () => {
   it("超过 7 页折叠为 首页 + … + 当前附近 + 末页，可点省略号附近的页码", () => {
     render(<Pagination total={100} current={5} />);
     const pages = Array.from(document.querySelectorAll(".ax-pagination__page")).map((el) => el.textContent);
-    expect(pages).toEqual(["1", "4", "5", "6", "10"]);
+    expect(pages).toEqual(["1", "3", "4", "5", "6", "7", "10"]);
     expect(document.querySelectorAll(".ax-pagination__ellipsis").length).toBe(2);
+  });
+
+  it("省略号可点：前 / 后跳 ellipsisStep（默认 5）页，步长 0 时为纯文本", async () => {
+    const onChange = vi.fn();
+    const { rerender } = render(<Pagination total={200} current={8} onChange={onChange} />);
+    const jumpable = document.querySelectorAll(".ax-pagination__ellipsis--jump");
+    expect(jumpable.length).toBe(2);
+    await userEvent.click(jumpable[0]!);
+    expect(onChange).toHaveBeenLastCalledWith(3, 10);
+    await userEvent.click(jumpable[1]!);
+    expect(onChange).toHaveBeenLastCalledWith(13, 10);
+    // 当前页附近不足步长时省略号退化为不可点文本
+    rerender(<Pagination total={200} current={2} onChange={onChange} />);
+    expect(document.querySelectorAll(".ax-pagination__ellipsis--jump").length).toBeLessThan(2);
+    // 只有一个省略号且在当前页右侧（1-5 + … + 20）时仍可点、方向为右
+    rerender(<Pagination total={200} current={3} onChange={onChange} />);
+    const single = document.querySelector(".ax-pagination__ellipsis--jump");
+    expect(single).not.toBeNull();
+    expect(single!.getAttribute("aria-label")).toBe("向后 5 页");
+    // ellipsisStep=0：全部退化为纯文本
+    rerender(<Pagination total={200} current={8} ellipsisStep={0} />);
+    expect(document.querySelectorAll(".ax-pagination__ellipsis--jump").length).toBe(0);
+  });
+
+  it("hideOnSinglePage：单页隐藏", () => {
+    const { rerender } = render(<Pagination total={5} hideOnSinglePage />);
+    expect(screen.queryByRole("navigation")).toBeNull();
+    rerender(<Pagination total={50} hideOnSinglePage />);
+    expect(screen.getByRole("navigation", { name: "分页" })).toBeInTheDocument();
+  });
+
+  it("showTotal：自定义总数文案并给出当前范围", () => {
+    render(
+      <Pagination total={86} current={9} showTotal={(t, range) => `第 ${range[0]}-${range[1]} 条 / 共 ${t} 条`} />,
+    );
+    expect(screen.getByText("第 81-86 条 / 共 86 条")).toBeInTheDocument();
   });
 
   it("每页条数切换后总页数随之变化并回到第 1 页", async () => {

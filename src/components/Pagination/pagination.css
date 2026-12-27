@@ -33,7 +33,7 @@
   font-size: var(--text-xs);
   line-height: 1.4;
   cursor: pointer;
-  transition: color var(--motion-fast) var(--ease);
+  transition: color var(--motion-fast) var(--ease), background-color var(--motion-fast) var(--ease);
 }
 
 .ax-pagination__page {
@@ -44,6 +44,7 @@
 .ax-pagination__page:hover:not(.is-current):not(:disabled),
 .ax-pagination__nav:hover:not(:disabled) {
   color: var(--color-text);
+  background: var(--color-surface-muted);
 }
 
 .ax-pagination__page.is-current {
@@ -69,6 +70,42 @@
 .ax-pagination__ellipsis {
   padding: 0 var(--space-2xs);
   font-family: var(--font-mono);
+}
+
+/* 可点省略号：默认「…」，hover 换成 « / » 快速翻页箭头 */
+.ax-pagination__ellipsis--jump {
+  appearance: none;
+  border: 0;
+  border-bottom: var(--border-thin) solid transparent;
+  background: none;
+  color: var(--color-text-muted);
+  font: inherit;
+  font-size: var(--text-xs);
+  line-height: 1.4;
+  font-family: var(--font-mono);
+  cursor: pointer;
+  transition: color var(--motion-fast) var(--ease);
+}
+
+.ax-pagination__ellipsis--jump:hover {
+  color: var(--color-text);
+}
+
+.ax-pagination__ellipsis--jump:focus-visible {
+  outline: var(--focus-ring-width) solid var(--color-focus-ring);
+  outline-offset: var(--focus-ring-offset);
+}
+
+.ax-pagination__ellipsis-arrow {
+  display: none;
+}
+
+.ax-pagination__ellipsis--jump:hover .ax-pagination__ellipsis-dots {
+  display: none;
+}
+
+.ax-pagination__ellipsis--jump:hover .ax-pagination__ellipsis-arrow {
+  display: inline;
 }
 
 /* 每页条数 */
