@@ -58,7 +58,14 @@ export const Input = forwardRef<HTMLInputElement, InputProps>(function Input(pro
   const a11y = useFieldA11y({ error, helperText, over, extraDescribedBy: ariaDescribedBy });
 
   const control = (
-    <div className="ax-input-wrap">
+    <div
+      className={cx(
+        "ax-input-wrap",
+        // 尺寸 / 形态变量挂 wrap（input 与 affix 兄弟节点都从它继承）
+        `ax-input-wrap--${size}`,
+        variant === "contained" && "ax-input-wrap--contained",
+      )}
+    >
       {prefix && (
         <span className="ax-input__affix ax-input__affix--start" aria-hidden="true">
           {prefix}

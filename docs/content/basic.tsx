@@ -195,13 +195,14 @@ const input: DocEntry = {
       block: true,
     },
     {
-      title: "形态与前缀",
-      description: "underline 下划线（默认，表单）与 contained 方框（容器内搜索、筛选、工具条）。",
-      code: `<Input variant="contained" placeholder="方框形态" prefix={<Icon name="search" size="sm" />} />`,
+      title: "前缀与后缀",
+      description: "prefix 前置图标、suffix 后置内容，两种形态均可用；图标尺寸随控件三档缩放。",
+      code: `<Input placeholder="搜索画作" prefix={<Icon name="search" size="sm" />} />\n<Input variant="contained" placeholder="方框形态" prefix={<Icon name="search" size="sm" />} />`,
       render: () => (
-        <>
+        <div style={{ display: "grid", gap: "var(--space-md)", width: "100%" }}>
+          <Input placeholder="搜索画作" prefix={<Icon name="search" size="sm" />} />
           <Input variant="contained" placeholder="方框形态" prefix={<Icon name="search" size="sm" />} />
-        </>
+        </div>
       ),
     },
   ],

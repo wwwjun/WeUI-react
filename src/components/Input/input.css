@@ -3,9 +3,7 @@
   position: relative;
   display: flex;
   align-items: center;
-}
-
-.ax-input {
+  /* 控件尺寸与内边距变量挂 wrap：input 与 affix 是兄弟节点，变量从共同父级继承 */
   --control-h: var(--size-control-md);
   --control-font: var(--control-font-md);
   --control-icon: var(--control-icon-md);
@@ -13,7 +11,28 @@
   --input-pad-end: 0px;
   --input-affix-start: 0px;
   --input-affix-end: 0px;
+}
 
+.ax-input-wrap--sm {
+  --control-h: var(--size-control-sm);
+  --control-font: var(--control-font-sm);
+  --control-icon: var(--control-icon-sm);
+}
+
+.ax-input-wrap--lg {
+  --control-h: var(--size-control-lg);
+  --control-font: var(--control-font-lg);
+  --control-icon: var(--control-icon-lg);
+}
+
+.ax-input-wrap--contained {
+  --input-pad-start: var(--input-pad-x-contained);
+  --input-pad-end: var(--input-pad-x-contained);
+  --input-affix-start: var(--input-pad-x-contained);
+  --input-affix-end: var(--input-pad-x-contained);
+}
+
+.ax-input {
   box-sizing: border-box;
   display: block;
   width: 100%;
@@ -33,18 +52,6 @@
   transition:
     border-color var(--motion-fast) var(--ease),
     background var(--motion-fast) var(--ease);
-}
-
-.ax-input--sm {
-  --control-h: var(--size-control-sm);
-  --control-font: var(--control-font-sm);
-  --control-icon: var(--control-icon-sm);
-}
-
-.ax-input--lg {
-  --control-h: var(--size-control-lg);
-  --control-font: var(--control-font-lg);
-  --control-icon: var(--control-icon-lg);
 }
 
 .ax-input::placeholder {
@@ -83,13 +90,8 @@
   cursor: not-allowed;
 }
 
-/* 方框形态：容器内（搜索 / 筛选 / 工具条） */
+/* 方框形态：容器内（搜索 / 筛选 / 工具条）；尺寸变量由 .ax-input-wrap--contained 提供 */
 .ax-input--contained {
-  --input-pad-start: var(--input-pad-x-contained);
-  --input-pad-end: var(--input-pad-x-contained);
-  --input-affix-start: var(--input-pad-x-contained);
-  --input-affix-end: var(--input-pad-x-contained);
-
   border: var(--border-thin) solid var(--input-contained-border);
 }
 
