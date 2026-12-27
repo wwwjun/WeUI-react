@@ -586,20 +586,64 @@ const descriptions: DocEntry = {
   id: "descriptions",
   title: "Descriptions",
   subtitle: "描述列表",
-  description: "语义化的 dl/dt/dd 键值对；bordered 变体带 1px 外框与键列右线，窄屏转一列。",
+  description: "语义化的 dl/dt/dd 键值网格：column 多列、horizontal/vertical 布局、item span 跨列、bordered 表格线与 sm 密度；窄屏强制单列。",
   demos: [
     {
-      title: "普通与带边框",
-      code: `<Descriptions bordered title="画作档案" items={[\n  { key: "author", label: "作者", value: "范宽" },\n  { key: "dynasty", label: "朝代", value: "北宋" },\n  { key: "medium", label: "材质", value: "绢本水墨" },\n]} />`,
+      title: "基本用法",
+      description: "column 默认 3，键值同行排布；colon 控制全角冒号。",
+      code: `<Descriptions title="画作档案" colon items={[\n  { key: "author", label: "作者", value: "范宽" },\n  { key: "dynasty", label: "朝代", value: "北宋" },\n  { key: "medium", label: "材质", value: "绢本水墨" },\n  { key: "size", label: "尺寸", value: "156 × 102.3 cm" },\n]} />`,
       render: () => (
-        <div style={{ width: "100%", maxWidth: 560 }}>
+        <div style={{ width: "100%", maxWidth: 640 }}>
           <Descriptions
-            bordered
             title="画作档案"
+            colon
             items={[
               { key: "author", label: "作者", value: "范宽" },
               { key: "dynasty", label: "朝代", value: "北宋" },
               { key: "medium", label: "材质", value: "绢本水墨" },
+              { key: "size", label: "尺寸", value: "156 × 102.3 cm" },
+            ]}
+          />
+        </div>
+      ),
+      block: true,
+    },
+    {
+      title: "带边框与跨列",
+      description: "bordered 为 1px 表格线 + 键列底色（不显示冒号）；item span 跨列，放不下当前行时换行起排。",
+      code: `<Descriptions bordered title="溪山行旅" extra={<Text size="xs" type="muted">馆藏</Text>} items={[\n  { key: "author", label: "作者", value: "范宽" },\n  { key: "dynasty", label: "朝代", value: "北宋" },\n  { key: "medium", label: "材质", value: "绢本水墨", span: 2 },\n  { key: "seal", label: "印记", value: "「御书之宝」", span: 2 },\n]} />`,
+      render: () => (
+        <div style={{ width: "100%", maxWidth: 640 }}>
+          <Descriptions
+            bordered
+            title="溪山行旅"
+            extra={<Text size="xs" type="muted">馆藏</Text>}
+            items={[
+              { key: "author", label: "作者", value: "范宽" },
+              { key: "dynasty", label: "朝代", value: "北宋" },
+              { key: "medium", label: "材质", value: "绢本水墨", span: 2 },
+              { key: "seal", label: "印记", value: "「御书之宝」", span: 2 },
+            ]}
+          />
+        </div>
+      ),
+      block: true,
+    },
+    {
+      title: "垂直布局与紧凑密度",
+      description: "layout=\"vertical\" 键上值下；size=\"sm\" 收窄 bordered 单元格内距。",
+      code: `<Descriptions bordered layout="vertical" size="sm" title="雪景寒林" items={[\n  { key: "author", label: "作者", value: "范宽" },\n  { key: "dynasty", label: "朝代", value: "北宋" },\n  { key: "medium", label: "材质", value: "绢本，设色" },\n]} />`,
+      render: () => (
+        <div style={{ width: "100%", maxWidth: 640 }}>
+          <Descriptions
+            bordered
+            layout="vertical"
+            size="sm"
+            title="雪景寒林"
+            items={[
+              { key: "author", label: "作者", value: "范宽" },
+              { key: "dynasty", label: "朝代", value: "北宋" },
+              { key: "medium", label: "材质", value: "绢本，设色" },
             ]}
           />
         </div>
@@ -612,9 +656,15 @@ const descriptions: DocEntry = {
       section: "DescriptionsProps",
       rows: [
         { name: "items", type: "DescriptionsItem[]", required: true, description: "键值对数据" },
-        { name: "bordered", type: "boolean", default: "false", description: "带边框变体：1px 外框 + 单元格 8×20 + 键列宽 72" },
-        { name: "colon", type: "boolean", description: "键值对之间的分隔冒号" },
+        { name: "column", type: "number", default: "3", description: "每行列数；窄屏（<768px）强制单列" },
+        { name: "layout", type: '"horizontal" | "vertical"', default: '"horizontal"', description: "布局：键值同行 / 键上值下" },
+        { name: "bordered", type: "boolean", default: "false", description: "带边框变体：1px 表格线 + 键列底色；bordered 下不显示冒号" },
+        { name: "size", type: '"sm" | "md"', default: '"md"', description: "密度：sm 收窄 bordered 单元格内距（8×20 → 4×12）" },
+        { name: "colon", type: "boolean", description: "键值间的全角冒号（非 bordered 生效）" },
         { name: "title", type: "ReactNode", description: "标题" },
+        { name: "extra", type: "ReactNode", description: "标题行右侧内容" },
+        { name: "labelStyle", type: "CSSProperties", description: "键的自定义样式" },
+        { name: "contentStyle", type: "CSSProperties", description: "值的自定义样式" },
       ],
     },
     {
@@ -623,6 +673,7 @@ const descriptions: DocEntry = {
         { name: "key", type: "string", required: true, description: "唯一键" },
         { name: "label", type: "ReactNode", required: true, description: "键" },
         { name: "value", type: "ReactNode", required: true, description: "值" },
+        { name: "span", type: "number", description: "跨列数：默认 1，截断到 column；当前行放不下则换行起排" },
       ],
     },
   ],

@@ -140,10 +140,12 @@
   --result-max: 480px;
   --result-icon: 48px;
 
-  /* Descriptions：键列宽 72；单元格内边距 8×20 */
+  /* Descriptions：键列宽 72；单元格内边距 8×20；sm 密度 4×12 */
   --desc-label-w: 72px;
   --desc-cell-y: 8px;
   --desc-cell-x: 20px;
+  --desc-cell-y-sm: var(--space-2xs);
+  --desc-cell-x-sm: var(--space-sm);
 
   /* Timeline：节点 8px */
   --timeline-node: 8px;

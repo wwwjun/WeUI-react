@@ -1,31 +1,43 @@
-/* Descriptions · 两列键值；标签 12px text-muted、值 14；带边框变体键列宽 72 */
-.ax-descriptions__title {
+/* Descriptions · 描述列表（参照 antd）：column 多列网格、horizontal/vertical 布局、bordered 表格线、sm 密度 */
+.ax-descriptions__head {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: var(--space-md);
   margin-bottom: var(--space-sm);
+}
+
+.ax-descriptions__title {
   font-family: var(--font-heading);
   font-weight: var(--weight-medium);
   font-size: var(--text-md);
   color: var(--color-text);
 }
 
-/* 带边框变体：标题升级为表头行——与单元格对齐的内距 + 底部分隔线 + muted 底色 */
-.ax-descriptions--bordered .ax-descriptions__title {
-  margin-bottom: 0;
-  padding: var(--desc-cell-y) var(--desc-cell-x);
-  border-bottom: var(--border-thin) solid var(--color-border);
-  background: var(--color-surface-muted);
+.ax-descriptions__extra {
+  flex: 0 0 auto;
+  font-size: var(--text-xs);
+  color: var(--color-text-muted);
 }
 
 .ax-descriptions__list {
-  margin: 0;
+  display: grid;
+  grid-template-columns: repeat(var(--desc-cols, 1), minmax(0, 1fr));
 }
 
-.ax-descriptions__pair {
-  display: grid;
-  grid-template-columns: var(--desc-label-w) minmax(0, 1fr);
-  gap: 0 var(--space-sm);
+/* 单元格：dl 承载语义；horizontal 键值同行，span 走 CSS 变量（窄屏可整体降为单列） */
+.ax-descriptions__cell {
+  margin: 0;
+  grid-column: span var(--desc-span, 1);
+  padding: var(--space-2xs) 0;
+  display: flex;
+  align-items: baseline;
+  gap: var(--space-sm);
+  min-width: 0;
 }
 
 .ax-descriptions__label {
+  flex: 0 0 auto;
   font-size: var(--text-xs);
   line-height: var(--leading-normal);
   color: var(--color-text-muted);
@@ -34,15 +46,61 @@
 
 .ax-descriptions__value {
   margin: 0;
+  flex: 1 1 auto;
+  min-width: 0;
   font-size: var(--text-sm);
   line-height: var(--leading-normal);
   color: var(--color-text);
   overflow-wrap: break-word;
 }
 
-/* 带边框变体：1px 外框 + 单元格 8×20 + 行间 1px 线 + 奇数列（键列）右线 */
+/* vertical：键上值下 */
+.ax-descriptions--vertical .ax-descriptions__cell {
+  flex-direction: column;
+  align-items: stretch;
+  gap: var(--space-2xs);
+}
+
+/* bordered：1px 外框；单元格右/下线，行末列与末行去线避免与外框重叠 */
 .ax-descriptions--bordered {
   border: var(--border-thin) solid var(--color-border);
+}
+
+.ax-descriptions--bordered .ax-descriptions__head {
+  margin-bottom: 0;
+  align-items: center;
+  padding: var(--desc-cell-y) var(--desc-cell-x);
+  border-bottom: var(--border-thin) solid var(--color-border);
+  background: var(--color-surface-muted);
+}
+
+.ax-descriptions--bordered .ax-descriptions__cell {
+  display: grid;
+  padding: 0;
+  border-right: var(--border-thin) solid var(--color-border);
+  border-bottom: var(--border-thin) solid var(--color-border);
+  align-items: stretch;
+}
+
+.ax-descriptions--bordered .ax-descriptions__cell--last-col {
+  border-right: 0;
+}
+
+.ax-descriptions--bordered .ax-descriptions__cell--last-row {
+  border-bottom: 0;
+}
+
+/* bordered horizontal：键列固定宽 + 右线 + muted 底色 */
+.ax-descriptions--bordered:not(.ax-descriptions--vertical) .ax-descriptions__cell {
+  grid-template-columns: var(--desc-label-w) minmax(0, 1fr);
+}
+
+.ax-descriptions--bordered .ax-descriptions__label {
+  border-right: var(--border-thin) solid var(--color-border);
+  background: var(--color-surface-muted);
+  align-self: stretch;
+  display: flex;
+  align-items: center;
 }
 
 .ax-descriptions--bordered .ax-descriptions__label,
@@ -50,25 +108,43 @@
   padding: var(--desc-cell-y) var(--desc-cell-x);
 }
 
-.ax-descriptions--bordered .ax-descriptions__pair + .ax-descriptions__pair .ax-descriptions__label,
-.ax-descriptions--bordered .ax-descriptions__pair + .ax-descriptions__pair .ax-descriptions__value {
-  border-top: var(--border-thin) solid var(--color-border);
+/* bordered vertical：键在上，通栏 muted 底色 + 下线，无右线 */
+.ax-descriptions--bordered.ax-descriptions--vertical .ax-descriptions__cell {
+  display: flex;
+  flex-direction: column;
+  gap: 0;
 }
 
-.ax-descriptions--bordered .ax-descriptions__label {
-  border-right: var(--border-thin) solid var(--color-border);
-  background: var(--color-surface-muted);
+.ax-descriptions--bordered.ax-descriptions--vertical .ax-descriptions__label {
+  border-right: 0;
+  border-bottom: var(--border-thin) solid var(--color-border);
 }
 
-/* 窄屏一列：键值上下排 */
+/* sm 密度：仅收窄 bordered 单元格内距 */
+.ax-descriptions--bordered.ax-descriptions--sm .ax-descriptions__label,
+.ax-descriptions--bordered.ax-descriptions--sm .ax-descriptions__value {
+  padding: var(--desc-cell-y-sm) var(--desc-cell-x-sm);
+}
+
+.ax-descriptions--bordered.ax-descriptions--sm .ax-descriptions__head {
+  padding: var(--desc-cell-y-sm) var(--desc-cell-x-sm);
+}
+
+/* 窄屏一列：多列降为单列，span 失效 */
 @media (max-width: 767px) {
-  .ax-descriptions__pair {
+  .ax-descriptions__list {
     grid-template-columns: minmax(0, 1fr);
-    gap: var(--space-2xs);
   }
 
-  .ax-descriptions--bordered .ax-descriptions__label {
-    border-right: 0;
-    border-bottom: var(--border-thin) solid var(--color-border);
+  .ax-descriptions__cell {
+    grid-column: auto;
+  }
+
+  .ax-descriptions--bordered:not(.ax-descriptions--vertical) .ax-descriptions__cell {
+    grid-template-columns: var(--desc-label-w) minmax(0, 1fr);
+  }
+
+  .ax-descriptions--bordered .ax-descriptions__cell--fill {
+    display: none;
   }
 }
