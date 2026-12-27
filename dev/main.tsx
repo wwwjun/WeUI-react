@@ -130,11 +130,10 @@ function OverlaySection() {
         <Popover trigger={<Button variant="ghost">说明</Button>} title="装裱说明" content="以宋锦包边，四角加护。" />
         <Popconfirm trigger={<Button variant="danger">删除画卷</Button>} title="确定删除？" description="删除后不可恢复。" danger onConfirm={() => undefined} />
         <Menu
-          trigger={<Button variant="ghost">菜单</Button>}
           defaultSelectedKey="shan"
-          entries={[
-            { type: "group", key: "g1", title: "画类", items: [{ key: "shan", label: "山水" }, { key: "hua", label: "花鸟" }] },
-            { key: "ren", label: "人物", icon: "right" },
+          items={[
+            { type: "group", key: "g1", label: "画类", children: [{ key: "shan", label: "山水" }, { key: "hua", label: "花鸟" }] },
+            { key: "ren", label: "人物" },
           ]}
         />
         <Button onClick={() => setModal(true)}>打开对话框</Button>

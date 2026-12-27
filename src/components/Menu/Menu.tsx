@@ -1,37 +1,42 @@
-import { cloneElement, useRef, useState, type KeyboardEvent as ReactKeyboardEvent, type ReactElement, type ReactNode } from "react";
+import { useRef, useState, type KeyboardEvent as ReactKeyboardEvent, type ReactNode } from "react";
 import { Floating } from "../_floating";
 import { useControllableState, useRovingFocus } from "../_hooks";
 import { Icon } from "../Icon/Icon";
 import { cx } from "../../utils";
 
-/** 菜单项：带 children 时行尾右箭头，点击打开子级面板 */
-export interface MenuItem {
+/** 菜单项：带 children 时为子菜单（vertical/horizontal 弹出、inline 行内展开） */
+export interface MenuItemType {
   key: string;
   label: ReactNode;
   /** 前置 16px 线描图标 */
   icon?: ReactNode;
   danger?: boolean;
   disabled?: boolean;
-  children?: MenuItem[];
+  children?: MenuItemType[];
 }
 
-/** 分组：12px 组标题，不加分隔线 */
+/** 分组：muted 分组标题，不加分隔线 */
 export interface MenuGroup {
   type: "group";
   key: string;
-  title: string;
-  items: MenuItem[];
+  label: ReactNode;
+  children: MenuItemType[];
 }
 
-export type MenuEntry = MenuItem | MenuGroup;
+/** 分隔线 */
+export interface MenuDivider {
+  type: "divider";
+  key?: string;
+}
+
+export type MenuEntry = MenuItemType | MenuGroup | MenuDivider;
+
+export type MenuMode = "vertical" | "horizontal" | "inline";
 
 export interface MenuProps {
-  entries: MenuEntry[];
-  /** 触发器：单一元素 */
-  trigger: ReactElement;
-  /** 受控打开状态 */
-  open?: boolean;
-  defaultOpen?: boolean;
+  items: MenuEntry[];
+  /** 模式：vertical 垂直导航（子级弹出）/ horizontal 顶部导航（子级下弹）/ inline 侧边导航（子级行内展开），默认 vertical */
+  mode?: MenuMode;
   /** 受控选中项 */
   selectedKey?: string;
   defaultSelectedKey?: string;
@@ -47,51 +52,48 @@ function isGroup(entry: MenuEntry): entry is MenuGroup {
   return (entry as MenuGroup).type === "group";
 }
 
+function isDivider(entry: MenuEntry): entry is MenuDivider {
+  return (entry as MenuDivider).type === "divider";
+}
+
 /**
- * Menu：导航菜单 220 宽，surface + 1px 边 + 2px 圆角，项高 40（紧凑 32），
- * 每项 16px 线描图标；选中三层信号 = 左侧 2px action 线 + surface-muted 底 + 图标文字转 action；
- * 分组用 12px 组标题不加线；子级行尾右箭头，浮层嵌套 ≤2 层，更深层级行内展开。
+ * Menu · 就地渲染的导航菜单（参照 antd）：vertical 弹出子级、horizontal 顶栏下弹、inline 行内展开缩进；
+ * 选中信号：vertical/inline 左侧 2px action 线 + surface-muted 底，horizontal 底部 2px action 线；
+ * 弹出子级 ≤1 层，更深层级行内展开。
  */
-export function Menu(props: MenuProps) {
-  const { entries, trigger, open: openProp, defaultOpen, selectedKey, defaultSelectedKey, onSelectedChange, onSelect, compact = false, className } = props;
-  const [open, setOpen] = useControllableState<boolean>(openProp, defaultOpen ?? false);
+export function Menu({ items, mode = "vertical", selectedKey, defaultSelectedKey, onSelectedChange, onSelect, compact = false, className }: MenuProps) {
   const [selected, setSelected] = useControllableState<string | undefined>(
     selectedKey,
     defaultSelectedKey,
     onSelectedChange ? (next) => { if (next !== undefined) onSelectedChange(next); } : undefined,
   );
-  const triggerRef = useRef<HTMLElement | null>(null);
   const [subOpenKey, setSubOpenKey] = useState<string | null>(null);
-  const [expandedKeys, setExpandedKeys] = useState<string[]>([]);
+  const [inlineOpenKeys, setInlineOpenKeys] = useState<string[]>([]);
   const subTriggerRefs = useRef(new Map<string, HTMLElement>());
-  const roving = useRovingFocus({ itemSelector: ".ax-menu__item", orientation: "vertical" });
+  const roving = useRovingFocus({
+    itemSelector: ".ax-menu__item",
+    orientation: mode === "horizontal" ? "horizontal" : "vertical",
+  });
 
-  const close = () => {
-    setOpen(false);
-    setSubOpenKey(null);
-    setExpandedKeys([]);
-  };
-
-  const pick = (item: MenuItem) => {
+  const pick = (item: MenuItemType) => {
     if (item.disabled) return;
     setSelected(item.key);
     onSelect?.(item.key);
-    close();
   };
 
-  const toggleExpand = (key: string) => {
-    setExpandedKeys((prev) => (prev.includes(key) ? prev.filter((k) => k !== key) : [...prev, key]));
+  const toggleInline = (key: string) => {
+    setInlineOpenKeys((prev) => (prev.includes(key) ? prev.filter((k) => k !== key) : [...prev, key]));
   };
 
-  /** 渲染叶子/父项；depth ≥ 2 的父项改行内展开（浮层嵌套 ≤2 层） */
-  const renderItem = (item: MenuItem, depth: number): ReactNode => {
-    const selectedCls = selected === item.key ? "ax-menu__item--selected" : undefined;
+  /** 渲染项；inline 模式或 depth ≥ 2 时子级行内展开，其余弹出 */
+  const renderItem = (item: MenuItemType, depth: number): ReactNode => {
     const itemCls = cx(
       "ax-menu__item",
       { "ax-menu__item--danger": item.danger, "ax-menu__item--disabled": item.disabled, "ax-menu__item--parent": Boolean(item.children) },
-      selectedCls,
+      selected === item.key && "ax-menu__item--selected",
     );
     const icon = item.icon ? <span className="ax-menu__icon">{item.icon}</span> : null;
+    const indentStyle = depth > 1 ? { paddingLeft: `calc(var(--space-md) + ${(depth - 1) * 20}px)` } : undefined;
 
     if (!item.children) {
       return (
@@ -100,6 +102,7 @@ export function Menu(props: MenuProps) {
           type="button"
           role="menuitem"
           className={itemCls}
+          style={indentStyle}
           disabled={item.disabled}
           onClick={() => pick(item)}
         >
@@ -109,104 +112,95 @@ export function Menu(props: MenuProps) {
       );
     }
 
-    if (depth < 2) {
+    const inlineExpand = mode === "inline" || depth >= 2;
+    const expanded = inlineExpand ? inlineOpenKeys.includes(item.key) : subOpenKey === item.key;
+
+    const button = (
+      <button
+        type="button"
+        role="menuitem"
+        aria-haspopup={inlineExpand ? undefined : "menu"}
+        aria-expanded={expanded}
+        className={itemCls}
+        style={indentStyle}
+        disabled={item.disabled}
+        ref={
+          inlineExpand
+            ? undefined
+            : (node) => {
+                if (node) subTriggerRefs.current.set(item.key, node);
+                else subTriggerRefs.current.delete(item.key);
+              }
+        }
+        onClick={() => (inlineExpand ? toggleInline(item.key) : setSubOpenKey(subOpenKey === item.key ? null : item.key))}
+      >
+        {icon}
+        <span className="ax-menu__label">{item.label}</span>
+        <Icon
+          name={inlineExpand ? (expanded ? "down" : "right") : mode === "horizontal" ? "down" : "right"}
+          size="sm"
+          className="ax-menu__arrow"
+        />
+      </button>
+    );
+
+    if (inlineExpand) {
       return (
         <span key={item.key} className="ax-menu__branch">
-          <button
-            type="button"
-            role="menuitem"
-            aria-haspopup="menu"
-            aria-expanded={subOpenKey === item.key}
-            className={itemCls}
-            disabled={item.disabled}
-            ref={(node) => {
-              if (node) subTriggerRefs.current.set(item.key, node);
-              else subTriggerRefs.current.delete(item.key);
-            }}
-            onClick={() => setSubOpenKey(subOpenKey === item.key ? null : item.key)}
-          >
-            {icon}
-            <span className="ax-menu__label">{item.label}</span>
-            <Icon name="right" size="sm" className="ax-menu__arrow" />
-          </button>
-          {subOpenKey === item.key ? (
-            <Floating
-              open
-              anchorRef={{ current: subTriggerRefs.current.get(item.key) ?? null }}
-              layer="dropdown"
-              initialFocus="first"
-              onClose={() => setSubOpenKey(null)}
-              role="menu"
-              className="ax-menu__panel ax-menu__panel--sub"
-            >
-              {item.children.map((child) => renderItem(child, depth + 1))}
-            </Floating>
-          ) : null}
+          {button}
+          {expanded ? <span className="ax-menu__inline">{item.children.map((child) => renderItem(child, depth + 1))}</span> : null}
         </span>
       );
     }
 
-    // 第三级：行内展开
-    const expanded = expandedKeys.includes(item.key);
     return (
       <span key={item.key} className="ax-menu__branch">
-        <button
-          type="button"
-          role="menuitem"
-          aria-expanded={expanded}
-          className={itemCls}
-          disabled={item.disabled}
-          onClick={() => toggleExpand(item.key)}
-        >
-          {icon}
-          <span className="ax-menu__label">{item.label}</span>
-          <Icon name={expanded ? "down" : "right"} size="sm" className="ax-menu__arrow" />
-        </button>
+        {button}
         {expanded ? (
-          <span className="ax-menu__inline">{item.children.map((child) => renderItem(child, depth + 1))}</span>
+          <Floating
+            open
+            anchorRef={{ current: subTriggerRefs.current.get(item.key) ?? null }}
+            placement={mode === "horizontal" ? "bottom-start" : "right"}
+            layer="dropdown"
+            initialFocus="first"
+            onClose={() => setSubOpenKey(null)}
+            role="menu"
+            className="ax-menu__panel ax-menu__panel--sub"
+          >
+            {item.children.map((child) => renderItem(child, depth + 1))}
+          </Floating>
         ) : null}
       </span>
     );
+  };
+
+  const renderEntry = (entry: MenuEntry, depth: number, index: number): ReactNode => {
+    if (isDivider(entry)) {
+      return <span key={entry.key ?? `divider-${index}`} role="separator" className="ax-menu__divider" />;
+    }
+    if (isGroup(entry)) {
+      return (
+        <span key={entry.key} className="ax-menu__group">
+          <span className="ax-menu__group-title">{entry.label}</span>
+          {entry.children.map((child) => renderItem(child, depth))}
+        </span>
+      );
+    }
+    return renderItem(entry, depth);
   };
 
   const handleKeyDown = (event: ReactKeyboardEvent<HTMLDivElement>) => {
     roving.onKeyDown(event);
   };
 
-  const decoratedTrigger = cloneElement(trigger, {
-    ref: triggerRef,
-    "aria-haspopup": "menu",
-    "aria-expanded": open,
-    onClick: (event: MouseEvent) => {
-      (trigger.props as { onClick?: (e: MouseEvent) => void }).onClick?.(event);
-      setOpen(!open);
-    },
-  } as Record<string, unknown>);
-
   return (
-    <span className={cx("ax-menu", className)}>
-      {decoratedTrigger}
-      <Floating
-        open={open}
-        anchorRef={triggerRef}
-        layer="dropdown"
-        initialFocus="first"
-        onClose={close}
-        role="menu"
-        className={cx("ax-menu__panel", { "ax-menu__panel--compact": compact }, className)}
-        onKeyDown={handleKeyDown}
-      >
-        {entries.map((entry) =>
-          isGroup(entry) ? (
-            <span key={entry.key} className="ax-menu__group">
-              <span className="ax-menu__group-title">{entry.title}</span>
-              {entry.items.map((item) => renderItem(item, 1))}
-            </span>
-          ) : (
-            renderItem(entry, 1)
-          ),
-        )}
-      </Floating>
-    </span>
+    <div
+      className={cx("ax-menu", `ax-menu--${mode}`, compact && "ax-menu--compact", className)}
+      role="menu"
+      aria-orientation={mode === "horizontal" ? "horizontal" : "vertical"}
+      onKeyDown={handleKeyDown}
+    >
+      {items.map((entry, i) => renderEntry(entry, 1, i))}
+    </div>
   );
 }

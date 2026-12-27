@@ -1,8 +1,27 @@
-/* Menu：导航菜单 220 宽，surface + 1px 边 + 2px 圆角，项高 40（紧凑 32） */
+/* Menu · 就地导航菜单：vertical 220 宽弹出子级、horizontal 顶栏、inline 侧边行内展开 */
 .ax-menu {
-  display: inline-flex;
+  display: flex;
+  flex-direction: column;
+  width: var(--menu-width);
+  padding: var(--space-2xs) 0;
+  background: var(--color-surface);
+  border: var(--border-thin) solid var(--color-border);
+  border-radius: var(--radius-lg);
 }
 
+/* inline：侧边导航，占满容器；horizontal：顶栏横排 */
+.ax-menu--inline {
+  width: 100%;
+}
+
+.ax-menu--horizontal {
+  flex-direction: row;
+  align-items: stretch;
+  width: auto;
+  padding: 0 var(--space-2xs);
+}
+
+/* 弹出子级面板：复用面板外观 */
 .ax-menu__panel {
   display: flex;
   flex-direction: column;
@@ -35,6 +54,7 @@
   cursor: pointer;
 }
 
+.ax-menu--compact .ax-menu__item,
 .ax-menu__panel--compact .ax-menu__item {
   min-height: var(--size-control-sm);
 }
@@ -74,6 +94,29 @@
   color: var(--color-action);
 }
 
+/* horizontal：顶栏项，选中转底部 2px action 线 */
+.ax-menu--horizontal .ax-menu__item {
+  width: auto;
+  min-height: var(--size-control-md);
+  border-left: 0;
+  border-bottom: var(--menu-line) solid transparent;
+}
+
+.ax-menu--horizontal .ax-menu__item--selected {
+  border-left-color: transparent;
+  border-bottom-color: var(--color-action);
+  background: none;
+}
+
+/* horizontal 分隔线：竖向短线 */
+.ax-menu--horizontal .ax-menu__divider {
+  align-self: center;
+  width: 0;
+  height: var(--size-icon-md);
+  margin: 0 var(--space-2xs);
+  border-left: var(--border-thin) solid var(--color-border);
+}
+
 .ax-menu__item--danger {
   color: var(--color-danger);
 }
@@ -87,10 +130,22 @@
   cursor: not-allowed;
 }
 
-/* 分组：12px 组标题，不加分隔线 */
+/* 分隔线：1px 横线 */
+.ax-menu__divider {
+  height: 0;
+  margin: var(--space-2xs) var(--space-md);
+  border-top: var(--border-thin) solid var(--color-border);
+}
+
+/* 分组：muted 组标题，不加分隔线 */
 .ax-menu__group {
   display: flex;
   flex-direction: column;
+}
+
+.ax-menu--horizontal .ax-menu__group {
+  flex-direction: row;
+  align-items: center;
 }
 
 .ax-menu__group-title {
@@ -100,20 +155,28 @@
   color: var(--color-text-muted);
 }
 
-/* 行内展开（第三级）：缩进 + 1px 左线 */
+.ax-menu--horizontal .ax-menu__group-title {
+  padding: 0 var(--space-md);
+}
+
+/* 行内展开（inline 与深层级）：缩进由项的 paddingLeft 按 depth 递增 */
 .ax-menu__inline {
   display: flex;
   flex-direction: column;
-  margin: 0 var(--space-xs) 0 calc(var(--space-md) + var(--space-xs));
-  padding-left: var(--space-md);
-  border-left: var(--border-thin) solid var(--color-border);
-}
-
-.ax-menu__inline .ax-menu__item {
-  padding-left: 0;
 }
 
 .ax-menu__branch {
   display: flex;
   flex-direction: column;
+}
+
+/* horizontal 弹出子面板里的项回到竖排规则 */
+.ax-menu__panel .ax-menu__item {
+  border-bottom-color: transparent;
+}
+
+.ax-menu__panel .ax-menu__item--selected {
+  border-left-color: var(--color-action);
+  border-bottom-color: transparent;
+  background: var(--color-surface-muted);
 }

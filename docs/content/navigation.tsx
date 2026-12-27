@@ -1,4 +1,4 @@
-import { Tabs, Breadcrumb, Pagination, Menu, Anchor, Button } from "../../src/index";
+import { Tabs, Breadcrumb, Pagination, Menu, Anchor } from "../../src/index";
 import type { DocEntry } from "../types";
 
 const tabItems = [
@@ -177,31 +177,108 @@ const menu: DocEntry = {
   id: "menu",
   title: "Menu",
   subtitle: "菜单",
-  description: "220 宽面板：分组标题、图标、危险项；选中三层信号（2px action 线 + surface-muted 底 + 图标文字转 action）；子级嵌套 ≤2 层。",
+  description: "就地渲染的导航菜单（参照 antd）：vertical 弹出子级、horizontal 顶栏下弹、inline 侧边行内展开；分组、分隔线、图标、danger；选中信号 vertical/inline 为左侧 2px action 线，horizontal 为底部 2px action 线。",
   demos: [
     {
-      title: "分组与子级",
-      code: `<Menu\n  trigger={<Button variant="ghost">菜单</Button>}\n  defaultSelectedKey="shan"\n  entries={[\n    { type: "group", key: "g1", title: "画类", items: [\n      { key: "shan", label: "山水" },\n      { key: "hua", label: "花鸟" },\n    ]},\n    { key: "ren", label: "人物", icon: <Icon name="right" /> },\n  ]}\n/>`,
+      title: "垂直导航（默认）",
+      description: "220 宽面板；子级点击向右弹出。",
+      code: `<Menu\n  defaultSelectedKey="shan"\n  items={[\n    { type: "group", key: "g1", label: "画类", children: [\n      { key: "shan", label: "山水" },\n      { key: "hua", label: "花鸟" },\n      { key: "album", label: "册页", children: [\n        { key: "album-a", label: "十二开" },\n        { key: "album-b", label: "十六开" },\n      ]},\n    ]},\n    { type: "divider" },\n    { key: "ren", label: "人物" },\n    { key: "del", label: "删除草稿", danger: true },\n  ]}\n/>`,
       render: () => (
         <Menu
-          trigger={<Button variant="ghost">菜单</Button>}
           defaultSelectedKey="shan"
-          entries={[
-            { type: "group", key: "g1", title: "画类", items: [{ key: "shan", label: "山水" }, { key: "hua", label: "花鸟" }] },
+          items={[
+            {
+              type: "group",
+              key: "g1",
+              label: "画类",
+              children: [
+                { key: "shan", label: "山水" },
+                { key: "hua", label: "花鸟" },
+                {
+                  key: "album",
+                  label: "册页",
+                  children: [
+                    { key: "album-a", label: "十二开" },
+                    { key: "album-b", label: "十六开" },
+                  ],
+                },
+              ],
+            },
+            { type: "divider", key: "d1" },
             { key: "ren", label: "人物" },
             { key: "del", label: "删除草稿", danger: true },
           ]}
         />
       ),
     },
+    {
+      title: "顶部导航",
+      description: "horizontal 模式横排，选中项底部 2px action 线；子级向下弹出。",
+      code: `<Menu mode="horizontal" defaultSelectedKey="shan" items={[…]} />`,
+      render: () => (
+        <Menu
+          mode="horizontal"
+          defaultSelectedKey="shan"
+          items={[
+            { key: "shan", label: "山水" },
+            { key: "hua", label: "花鸟" },
+            {
+              key: "album",
+              label: "册页",
+              children: [
+                { key: "album-a", label: "十二开" },
+                { key: "album-b", label: "十六开" },
+              ],
+            },
+            { type: "divider", key: "d1" },
+            { key: "ren", label: "人物" },
+          ]}
+        />
+      ),
+      block: true,
+    },
+    {
+      title: "侧边导航",
+      description: "inline 模式占满容器，子级点击行内展开、按层级缩进。",
+      code: `<Menu mode="inline" defaultSelectedKey="shan" items={[…]} />`,
+      render: () => (
+        <div style={{ width: 240 }}>
+          <Menu
+            mode="inline"
+            defaultSelectedKey="shan"
+            items={[
+              {
+                type: "group",
+                key: "g1",
+                label: "画类",
+                children: [
+                  { key: "shan", label: "山水", icon: null },
+                  { key: "hua", label: "花鸟" },
+                  {
+                    key: "album",
+                    label: "册页",
+                    children: [
+                      { key: "album-a", label: "十二开" },
+                      { key: "album-b", label: "十六开" },
+                    ],
+                  },
+                ],
+              },
+              { key: "ren", label: "人物" },
+              { key: "settings", label: "装裱设置" },
+            ]}
+          />
+        </div>
+      ),
+      block: true,
+    },
   ],
   api: [
     {
       section: "MenuProps",
       rows: [
-        { name: "entries", type: "MenuEntry[]", required: true, description: "菜单数据（项或分组）" },
-        { name: "trigger", type: "ReactElement", required: true, description: "触发器：单一元素，打开状态与点击事件自动注入" },
-        { name: "open / defaultOpen", type: "boolean", description: "受控 / 非受控打开状态" },
+        { name: "items", type: "MenuEntry[]", required: true, description: "菜单数据（项 / 分组 / 分隔线）" },
+        { name: "mode", type: '"vertical" | "horizontal" | "inline"', default: '"vertical"', description: "vertical 弹出子级 / horizontal 顶栏下弹 / inline 行内展开" },
         { name: "selectedKey / defaultSelectedKey", type: "string", description: "受控 / 非受控选中项" },
         { name: "onSelectedChange", type: "(key: string) => void", description: "选中项变化回调" },
         { name: "onSelect", type: "(key: string) => void", description: "选中某项时回调（叶子项）" },
@@ -209,15 +286,16 @@ const menu: DocEntry = {
       ],
     },
     {
-      section: "MenuItem / MenuGroup",
+      section: "MenuItemType / MenuGroup / MenuDivider",
       rows: [
-        { name: "key", type: "string", required: true, description: "唯一键" },
-        { name: "label", type: "ReactNode", required: true, description: "菜单项文字" },
+        { name: "key", type: "string", required: true, description: "唯一键（divider 可省略）" },
+        { name: "label", type: "ReactNode", required: true, description: "菜单项文字 / 分组标题" },
         { name: "icon", type: "ReactNode", description: "前置 16px 线描图标" },
         { name: "danger", type: "boolean", description: "危险项" },
         { name: "disabled", type: "boolean", description: "禁用项" },
-        { name: "children（MenuItem）", type: "MenuItem[]", description: "子级菜单（嵌套 ≤2 层，第三级行内展开）" },
-        { name: "type: \"group\"（MenuGroup）", type: '"group"', description: "分组：带 title 分组标题与 items" },
+        { name: "children（MenuItemType）", type: "MenuItemType[]", description: "子级菜单：vertical/horizontal 弹出、inline 行内展开（弹出 ≤1 层，更深层级行内展开）" },
+        { name: "type: \"group\"（MenuGroup）", type: '"group"', description: "分组：muted 组标题 + children" },
+        { name: "type: \"divider\"（MenuDivider）", type: '"divider"', description: "分隔线" },
       ],
     },
   ],

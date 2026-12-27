@@ -125,7 +125,7 @@ export { Select } from "./components/Select/Select";
 export type { SelectProps, SelectOption } from "./components/Select/Select";
 
 export { Menu } from "./components/Menu/Menu";
-export type { MenuProps, MenuItem, MenuGroup, MenuEntry } from "./components/Menu/Menu";
+export type { MenuProps, MenuItemType, MenuGroup, MenuDivider, MenuEntry, MenuMode } from "./components/Menu/Menu";
 
 export { Modal } from "./components/Modal/Modal";
 export type { ModalProps } from "./components/Modal/Modal";

@@ -1,16 +1,15 @@
 import { render, screen } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
 import { describe, expect, it, vi } from "vitest";
-import { Button } from "../Button/Button";
-import { Menu } from "./Menu";
+import { Menu, type MenuEntry } from "./Menu";
 
-const entries = [
+const items: MenuEntry[] = [
   {
-    type: "group" as const,
+    type: "group",
     key: "g1",
-    title: "画卷",
-    items: [
-      { key: "shan", label: "山水", icon: null },
+    label: "画卷",
+    children: [
+      { key: "shan", label: "山水" },
       { key: "hua", label: "花鸟" },
       {
         key: "album",
@@ -22,52 +21,85 @@ const entries = [
       },
     ],
   },
+  { type: "divider", key: "d1" },
   { key: "settings", label: "装裱设置" },
+  { key: "del", label: "删除草稿", danger: true },
 ];
 
 describe("Menu", () => {
-  it("打开面板：分组标题、图标项、220 宽类名", async () => {
-    render(<Menu entries={entries} trigger={<Button>导航</Button>} />);
-    await userEvent.click(screen.getByRole("button", { name: "导航" }));
+  it("vertical 就地渲染：分组标题、分隔线、danger 类", () => {
+    const { container } = render(<Menu items={items} />);
+    const menu = screen.getByRole("menu");
+    expect(menu).toHaveClass("ax-menu--vertical");
+    expect(menu.getAttribute("aria-orientation")).toBe("vertical");
     expect(screen.getByText("画卷")).toHaveClass("ax-menu__group-title");
-    expect(screen.getByRole("menu")).toHaveClass("ax-menu__panel");
+    expect(container.querySelector('[role="separator"]')).not.toBeNull();
     expect(screen.getByRole("menuitem", { name: "装裱设置" })).toBeInTheDocument();
+    expect(screen.getByRole("menuitem", { name: "删除草稿" })).toHaveClass("ax-menu__item--danger");
   });
 
-  it("选中三层信号：selected 类 + onSelectedChange", async () => {
+  it("选中信号：selected 类 + onSelectedChange / onSelect", async () => {
     const onSelectedChange = vi.fn();
-    render(
-      <Menu entries={entries} defaultSelectedKey="shan" onSelectedChange={onSelectedChange} trigger={<Button>导航</Button>} />,
-    );
-    await userEvent.click(screen.getByRole("button", { name: "导航" }));
+    const onSelect = vi.fn();
+    render(<Menu items={items} defaultSelectedKey="shan" onSelectedChange={onSelectedChange} onSelect={onSelect} />);
     const item = screen.getByRole("menuitem", { name: "山水" });
     expect(item).toHaveClass("ax-menu__item--selected");
     await userEvent.click(screen.getByRole("menuitem", { name: "花鸟" }));
     expect(onSelectedChange).toHaveBeenLastCalledWith("hua");
-    // 选中后关闭
-    expect(screen.queryByRole("menu")).toBeNull();
+    expect(onSelect).toHaveBeenLastCalledWith("hua");
   });
 
-  it("子级：行尾右箭头，点击打开子面板，子项可选中", async () => {
+  it("disabled 项点击不触发 onSelect", async () => {
     const onSelect = vi.fn();
-    render(<Menu entries={entries} trigger={<Button>导航</Button>} onSelect={onSelect} />);
-    await userEvent.click(screen.getByRole("button", { name: "导航" }));
+    render(<Menu items={[{ key: "a", label: "可用" }, { key: "b", label: "禁用", disabled: true }]} onSelect={onSelect} />);
+    await userEvent.click(screen.getByRole("menuitem", { name: "禁用" }));
+    expect(onSelect).not.toHaveBeenCalled();
+    await userEvent.click(screen.getByRole("menuitem", { name: "可用" }));
+    expect(onSelect).toHaveBeenCalledWith("a");
+  });
+
+  it("vertical 子级：点击弹出子面板，子项可选中", async () => {
+    const onSelect = vi.fn();
+    render(<Menu items={items} onSelect={onSelect} />);
     const parent = screen.getByRole("menuitem", { name: /册页/ });
+    expect(parent.getAttribute("aria-haspopup")).toBe("menu");
     expect(parent.querySelector(".ax-menu__arrow")).not.toBeNull();
     await userEvent.click(parent);
-    expect(screen.getByRole("menuitem", { name: "十二开" })).toBeInTheDocument();
-    await userEvent.click(screen.getByRole("menuitem", { name: "十二开" }));
+    // 子面板 portal 到 body
+    const panel = document.querySelector(".ax-menu__panel--sub");
+    expect(panel).not.toBeNull();
+    await userEvent.click(panel!.querySelector(".ax-menu__item")!);
     expect(onSelect).toHaveBeenCalledWith("album-a");
   });
 
-  it("紧凑模式：面板带 compact 类", async () => {
-    render(<Menu entries={entries} compact trigger={<Button>导航</Button>} defaultOpen />);
-    expect(screen.getByRole("menu")).toHaveClass("ax-menu__panel--compact");
+  it("inline 模式：子级行内展开，不弹面板", async () => {
+    const onSelect = vi.fn();
+    const { container } = render(<Menu items={items} mode="inline" onSelect={onSelect} />);
+    expect(screen.getByRole("menu")).toHaveClass("ax-menu--inline");
+    const parent = screen.getByRole("menuitem", { name: /册页/ });
+    expect(parent.getAttribute("aria-haspopup")).toBeNull();
+    expect(parent.getAttribute("aria-expanded")).toBe("false");
+    await userEvent.click(parent);
+    expect(parent.getAttribute("aria-expanded")).toBe("true");
+    const child = screen.getByRole("menuitem", { name: "十二开" });
+    expect(container.contains(child)).toBe(true);
+    expect(document.querySelector(".ax-menu__panel--sub")).toBeNull();
+    await userEvent.click(child);
+    expect(onSelect).toHaveBeenCalledWith("album-a");
   });
 
-  it("Esc 关闭", async () => {
-    render(<Menu entries={entries} trigger={<Button>导航</Button>} defaultOpen />);
-    await userEvent.keyboard("{Escape}");
-    expect(screen.queryByRole("menu")).toBeNull();
+  it("horizontal 模式：横排 + 子级下弹", async () => {
+    render(<Menu items={items} mode="horizontal" />);
+    const menu = screen.getByRole("menu");
+    expect(menu).toHaveClass("ax-menu--horizontal");
+    expect(menu.getAttribute("aria-orientation")).toBe("horizontal");
+    const parent = screen.getByRole("menuitem", { name: /册页/ });
+    await userEvent.click(parent);
+    expect(document.querySelector(".ax-menu__panel--sub")).not.toBeNull();
+  });
+
+  it("compact 紧凑模式加修饰类", () => {
+    render(<Menu items={items} compact />);
+    expect(screen.getByRole("menu")).toHaveClass("ax-menu--compact");
   });
 });
