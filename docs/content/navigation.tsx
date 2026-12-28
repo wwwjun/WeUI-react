@@ -181,8 +181,8 @@ const menu: DocEntry = {
   demos: [
     {
       title: "垂直导航（默认）",
-      description: "220 宽面板；子级点击向右弹出。",
-      code: `<Menu\n  defaultSelectedKey="shan"\n  items={[\n    { type: "group", key: "g1", label: "画类", children: [\n      { key: "shan", label: "山水" },\n      { key: "hua", label: "花鸟" },\n      { key: "album", label: "册页", children: [\n        { key: "album-a", label: "十二开" },\n        { key: "album-b", label: "十六开" },\n      ]},\n    ]},\n    { type: "divider" },\n    { key: "ren", label: "人物" },\n    { key: "del", label: "删除草稿", danger: true },\n  ]}\n/>`,
+      description: "220 宽面板；子级悬停或点击向右弹出，选中子项后子面板收起、父级保持激活态。",
+      code: `<Menu\n  defaultSelectedKey="shan"\n  items={[\n    { type: "group", key: "g1", label: "画类", children: [\n      { key: "shan", label: "山水" },\n      { key: "hua", label: "花鸟" },\n      { key: "album", label: "册页", children: [\n        { key: "album-a", label: "十二开" },\n        { key: "album-b", label: "十六开" },\n      ]},\n    ]},\n    { type: "divider" },\n    { key: "ren", label: "人物" },\n    { key: "logout", label: "退出登录", danger: true },\n  ]}\n/>`,
       render: () => (
         <Menu
           defaultSelectedKey="shan"
@@ -206,7 +206,7 @@ const menu: DocEntry = {
             },
             { type: "divider", key: "d1" },
             { key: "ren", label: "人物" },
-            { key: "del", label: "删除草稿", danger: true },
+            { key: "logout", label: "退出登录", danger: true },
           ]}
         />
       ),

@@ -1,4 +1,4 @@
-import { useRef, useState, type KeyboardEvent as ReactKeyboardEvent, type ReactNode } from "react";
+import { useEffect, useMemo, useRef, useState, type KeyboardEvent as ReactKeyboardEvent, type ReactNode } from "react";
 import { Floating } from "../_floating";
 import { useControllableState, useRovingFocus } from "../_hooks";
 import { Icon } from "../Icon/Icon";
@@ -70,10 +70,60 @@ export function Menu({ items, mode = "vertical", selectedKey, defaultSelectedKey
   const [subOpenKey, setSubOpenKey] = useState<string | null>(null);
   const [inlineOpenKeys, setInlineOpenKeys] = useState<string[]>([]);
   const subTriggerRefs = useRef(new Map<string, HTMLElement>());
+  /** 悬停开合的延迟关闭计时器：从触发器移到面板的间隙内不闪关 */
+  const hoverTimer = useRef<number | null>(null);
+  /** 本次子面板是否由点击打开：悬停已打开时点击不再切换关闭 */
+  const openedByClick = useRef(false);
   const roving = useRovingFocus({
     itemSelector: ".ax-menu__item",
     orientation: mode === "horizontal" ? "horizontal" : "vertical",
   });
+
+  // 选中项的全部父级 key：父菜单展示激活样式
+  const activeAncestors = useMemo(() => {
+    const ancestors = new Set<string>();
+    const walk = (entries: MenuEntry[], chain: string[]) => {
+      for (const entry of entries) {
+        if (isDivider(entry)) continue;
+        if (isGroup(entry)) {
+          walk(entry.children, chain);
+          continue;
+        }
+        if (entry.children) {
+          walk(entry.children, [...chain, entry.key]);
+          continue;
+        }
+        if (entry.key === selected) chain.forEach((k) => ancestors.add(k));
+      }
+    };
+    walk(items, []);
+    return ancestors;
+  }, [items, selected]);
+
+  const clearHoverTimer = () => {
+    if (hoverTimer.current !== null) {
+      window.clearTimeout(hoverTimer.current);
+      hoverTimer.current = null;
+    }
+  };
+
+  const openSub = (key: string, byClick = false) => {
+    clearHoverTimer();
+    openedByClick.current = byClick;
+    setSubOpenKey(key);
+  };
+
+  /** 移出后延迟收起：移入面板时 onMouseEnter 会取消 */
+  const scheduleSubClose = () => {
+    clearHoverTimer();
+    hoverTimer.current = window.setTimeout(() => {
+      hoverTimer.current = null;
+      openedByClick.current = false;
+      setSubOpenKey(null);
+    }, 150);
+  };
+
+  useEffect(() => clearHoverTimer, []);
 
   const pick = (item: MenuItemType) => {
     if (item.disabled) return;
@@ -93,6 +143,8 @@ export function Menu({ items, mode = "vertical", selectedKey, defaultSelectedKey
       "ax-menu__item",
       { "ax-menu__item--danger": item.danger, "ax-menu__item--disabled": item.disabled, "ax-menu__item--parent": Boolean(item.children) },
       selected === item.key && "ax-menu__item--selected",
+      // 子级含选中项时父级也亮激活态
+      activeAncestors.has(item.key) && "ax-menu__item--active",
     );
     const icon = item.icon ? <span className="ax-menu__icon">{item.icon}</span> : null;
     const indentStyle = depth > 1 ? { paddingLeft: `calc(var(--space-md) + ${(depth - 1) * 20}px)` } : undefined;
@@ -134,7 +186,22 @@ export function Menu({ items, mode = "vertical", selectedKey, defaultSelectedKey
                 else subTriggerRefs.current.delete(item.key);
               }
         }
-        onClick={() => (inlineExpand ? toggleInline(item.key) : setSubOpenKey(subOpenKey === item.key ? null : item.key))}
+        onClick={() => {
+          if (inlineExpand) {
+            toggleInline(item.key);
+            return;
+          }
+          // 点击可切换开合；但悬停已打开时不重复切换（保持打开）
+          if (subOpenKey === item.key && openedByClick.current) {
+            clearHoverTimer();
+            openedByClick.current = false;
+            setSubOpenKey(null);
+          } else {
+            openSub(item.key, true);
+          }
+        }}
+        onMouseEnter={inlineExpand ? undefined : () => openSub(item.key)}
+        onMouseLeave={inlineExpand ? undefined : scheduleSubClose}
       >
         {icon}
         <span className="ax-menu__label">{item.label}</span>
@@ -164,10 +231,15 @@ export function Menu({ items, mode = "vertical", selectedKey, defaultSelectedKey
             anchorRef={{ current: subTriggerRefs.current.get(item.key) ?? null }}
             placement={mode === "horizontal" ? "bottom-start" : "right"}
             layer="dropdown"
-            initialFocus="first"
-            onClose={() => setSubOpenKey(null)}
+            initialFocus="none"
+            onClose={() => {
+              openedByClick.current = false;
+              setSubOpenKey(null);
+            }}
             role="menu"
             className="ax-menu__panel ax-menu__panel--sub"
+            onMouseEnter={clearHoverTimer}
+            onMouseLeave={scheduleSubClose}
           >
             {item.children.map((child) => renderItem(child, depth + 1))}
           </Floating>

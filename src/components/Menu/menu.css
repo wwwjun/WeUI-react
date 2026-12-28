@@ -52,6 +52,8 @@
   color: var(--color-text);
   text-align: left;
   cursor: pointer;
+  /* 状态切换平滑过渡，不跳变 */
+  transition: background-color 120ms ease, color 120ms ease, border-color 120ms ease;
 }
 
 .ax-menu--compact .ax-menu__item,
@@ -91,6 +93,21 @@
 }
 
 .ax-menu__item--selected .ax-menu__icon {
+  color: var(--color-action);
+}
+
+/* 悬停反馈（未选中项） */
+.ax-menu__item:not(.ax-menu__item--selected):not(.ax-menu__item--disabled):hover {
+  background: var(--color-surface-muted);
+}
+
+/* 子级含选中项：父级亮 action 文字与箭头，不占用选中线/底 */
+.ax-menu__item--active {
+  color: var(--color-action);
+}
+
+.ax-menu__item--active .ax-menu__icon,
+.ax-menu__item--active .ax-menu__arrow {
   color: var(--color-action);
 }
 

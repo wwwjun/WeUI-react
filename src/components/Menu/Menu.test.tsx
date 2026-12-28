@@ -1,4 +1,4 @@
-import { render, screen } from "@testing-library/react";
+import { fireEvent, render, screen } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
 import { describe, expect, it, vi } from "vitest";
 import { Menu, type MenuEntry } from "./Menu";
@@ -23,7 +23,7 @@ const items: MenuEntry[] = [
   },
   { type: "divider", key: "d1" },
   { key: "settings", label: "装裱设置" },
-  { key: "del", label: "删除草稿", danger: true },
+  { key: "logout", label: "退出登录", danger: true },
 ];
 
 describe("Menu", () => {
@@ -35,7 +35,7 @@ describe("Menu", () => {
     expect(screen.getByText("画卷")).toHaveClass("ax-menu__group-title");
     expect(container.querySelector('[role="separator"]')).not.toBeNull();
     expect(screen.getByRole("menuitem", { name: "装裱设置" })).toBeInTheDocument();
-    expect(screen.getByRole("menuitem", { name: "删除草稿" })).toHaveClass("ax-menu__item--danger");
+    expect(screen.getByRole("menuitem", { name: "退出登录" })).toHaveClass("ax-menu__item--danger");
   });
 
   it("选中信号：selected 类 + onSelectedChange / onSelect", async () => {
@@ -73,6 +73,34 @@ describe("Menu", () => {
     // 选中叶子项后弹出子面板收起
     expect(document.querySelector(".ax-menu__panel--sub")).toBeNull();
     expect(screen.getByRole("menuitem", { name: /册页/ }).getAttribute("aria-expanded")).toBe("false");
+  });
+
+  it("选中子项时父级获得激活样式", async () => {
+    const onSelect = vi.fn();
+    render(<Menu items={items} onSelect={onSelect} />);
+    const parent = screen.getByRole("menuitem", { name: /册页/ });
+    expect(parent).not.toHaveClass("ax-menu__item--active");
+    await userEvent.click(parent);
+    await userEvent.click(document.querySelector(".ax-menu__panel--sub .ax-menu__item")!);
+    // 选中 album-a 后父级「册页」亮激活态
+    expect(screen.getByRole("menuitem", { name: /册页/ })).toHaveClass("ax-menu__item--active");
+    // 改选其他项后父级激活态消失
+    await userEvent.click(screen.getByRole("menuitem", { name: "装裱设置" }));
+    expect(screen.getByRole("menuitem", { name: /册页/ })).not.toHaveClass("ax-menu__item--active");
+  });
+
+  it("悬停父级打开子面板，移入面板不闪关", async () => {
+    render(<Menu items={items} />);
+    const parent = screen.getByRole("menuitem", { name: /册页/ });
+    // 悬停即打开
+    fireEvent.mouseEnter(parent);
+    expect(document.querySelector(".ax-menu__panel--sub")).not.toBeNull();
+    // 移入面板（面板悬停取消延迟关闭）
+    fireEvent.mouseLeave(parent);
+    fireEvent.mouseEnter(document.querySelector(".ax-menu__panel--sub")!);
+    // 计时器被取消，面板保持打开
+    await new Promise((r) => setTimeout(r, 200));
+    expect(document.querySelector(".ax-menu__panel--sub")).not.toBeNull();
   });
 
   it("inline 模式：子级行内展开，不弹面板", async () => {
