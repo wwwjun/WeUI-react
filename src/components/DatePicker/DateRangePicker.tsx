@@ -1,9 +1,9 @@
-import { useRef, useState, type KeyboardEvent as ReactKeyboardEvent, type ReactNode } from "react";
+import { useRef, useState, type KeyboardEvent as ReactKeyboardEvent } from "react";
 import { cx } from "../../utils";
 import { Icon } from "../Icon/Icon";
 import { Floating } from "../_floating";
 import { Calendar, type CalendarProps, type CalendarView } from "../Calendar/Calendar";
-import { addMonths, formatDate, parseDate } from "../_date";
+import { addMonths, parseDate } from "../_date";
 
 export interface DateRangePickerProps {
   /** 选中的区间 [start, end]（yyyy-mm-dd） */
@@ -16,10 +16,10 @@ export interface DateRangePickerProps {
   /** 有值时悬停显示清空按钮 */
   allowClear?: boolean;
   disabled?: boolean;
-  /** 占位文字：[起, 止] 或统一一个 */
+  /** 占位文字；传 [起, 止] 时以分隔符拼接 */
   placeholder?: [string, string] | string;
   /** 起止分隔符，默认 "~" */
-  separator?: ReactNode;
+  separator?: string;
   id?: string;
   className?: string;
 }
@@ -27,9 +27,9 @@ export interface DateRangePickerProps {
 type Phase = "start" | "end";
 
 /**
- * DateRangePicker：双面板月历（联动翻月）。
+ * DateRangePicker：单输入框（start ~ end）+ 双面板月历（联动翻月）。
  * 第一次选起点、第二次选终点（终点早于起点则重新开始）；选终点期间悬停预览区间；
- * 面板复用 Calendar，两端均可手输、Enter 确认。
+ * 输入框可手输两个日期，Enter 确认。
  */
 export function DateRangePicker(props: DateRangePickerProps) {
   const {
@@ -44,21 +44,23 @@ export function DateRangePicker(props: DateRangePickerProps) {
     id,
     className,
   } = props;
-  const [startPh, endPh] = Array.isArray(placeholder) ? placeholder : [placeholder ?? "开始日期", placeholder ?? "结束日期"];
+  const sepText = separator || "~";
+  const placeholderText = Array.isArray(placeholder) ? placeholder.join(` ${sepText} `) : (placeholder ?? `开始日期 ${sepText} 结束日期`);
 
   const wrapperRef = useRef<HTMLSpanElement | null>(null);
   const [inner, setInner] = useState<[string, string] | undefined>(defaultValue);
   const [open, setOpen] = useState(false);
   const [draftStart, setDraftStart] = useState("");
-  const [draftEnd, setDraftEnd] = useState("");
+  /** 手输中的完整文本（含分隔符） */
+  const [draft, setDraft] = useState("");
   const [phase, setPhase] = useState<Phase>("start");
   const [preview, setPreview] = useState<string | null>(null);
   const [view, setView] = useState<CalendarView | undefined>(undefined);
 
   const committed = valueProp !== undefined ? valueProp : inner;
-  // 选择中显示 draft；否则显示受控 / 内部值
+  // 选择中显示 draftStart；否则显示受控 / 内部值
   const start = draftStart || committed?.[0] || "";
-  const end = draftEnd || committed?.[1] || "";
+  const end = committed?.[1] || "";
 
   const setRange = (range: [string, string] | null) => {
     if (valueProp === undefined) setInner(range ?? undefined);
@@ -78,7 +80,6 @@ export function DateRangePicker(props: DateRangePickerProps) {
     if (disabledDate?.(parseDate(iso)!)) return;
     if (phase === "start") {
       setDraftStart(iso);
-      setDraftEnd("");
       setPhase("end");
       return;
     }
@@ -88,10 +89,8 @@ export function DateRangePicker(props: DateRangePickerProps) {
       setPhase("end");
       return;
     }
-    setDraftEnd(iso);
     setRange([start, iso]);
     setDraftStart("");
-    setDraftEnd("");
     setOpen(false);
   };
 
@@ -107,13 +106,24 @@ export function DateRangePicker(props: DateRangePickerProps) {
         ? [start, end]
         : null;
 
+  /** 输入框展示文本：手输内容优先，其次选终点中的起点提示，最后回显已确认区间 */
+  const inputValue =
+    draft !== ""
+      ? draft
+      : phase === "end" && draftStart
+        ? `${draftStart} ${sepText} `
+        : committed?.[0] && committed?.[1]
+          ? `${committed[0]} ${sepText} ${committed[1]}`
+          : "";
+
   const commitDraft = () => {
-    const s = parseDate(start);
-    const e = parseDate(end);
-    if (s && e && formatDate(s) <= formatDate(e)) {
-      setRange([formatDate(s), formatDate(e)]);
-      setDraftStart("");
-      setDraftEnd("");
+    // 从输入文本中抽取前两个 yyyy-mm-dd
+    const dates = (inputValue.match(/\d{4}-\d{2}-\d{2}/g) ?? []).slice(0, 2);
+    if (dates.length !== 2) return;
+    const [s, e] = dates;
+    if (parseDate(s) && parseDate(e) && s <= e) {
+      setRange([s, e]);
+      resetDraft();
       setOpen(false);
     }
   };
@@ -128,13 +138,13 @@ export function DateRangePicker(props: DateRangePickerProps) {
   };
 
   const resetDraft = () => {
+    setDraft("");
     setDraftStart("");
-    setDraftEnd("");
     setPhase("start");
     setPreview(null);
   };
 
-  const clearable = allowClear && !disabled && (start !== "" || end !== "");
+  const clearable = allowClear && !disabled && (committed?.[0] !== undefined || draftStart !== "" || draft !== "");
 
   const shared = {
     disabledDate,
@@ -157,31 +167,12 @@ export function DateRangePicker(props: DateRangePickerProps) {
         aria-expanded={open}
         aria-haspopup="grid"
         aria-autocomplete="none"
-        aria-label="开始日期"
+        aria-label="日期范围"
         className="ax-daterange__input"
-        placeholder={startPh}
+        placeholder={placeholderText}
         disabled={disabled}
-        value={start}
-        onChange={(event) => setDraftStart(event.currentTarget.value)}
-        onFocus={openPanel}
-        onClick={openPanel}
-        onKeyDown={handleKeyDown}
-      />
-      <span aria-hidden="true" className="ax-daterange__separator">
-        {separator}
-      </span>
-      <input
-        type="text"
-        role="combobox"
-        aria-expanded={open}
-        aria-haspopup="grid"
-        aria-autocomplete="none"
-        aria-label="结束日期"
-        className="ax-daterange__input"
-        placeholder={endPh}
-        disabled={disabled}
-        value={end}
-        onChange={(event) => setDraftEnd(event.currentTarget.value)}
+        value={inputValue}
+        onChange={(event) => setDraft(event.currentTarget.value)}
         onFocus={openPanel}
         onClick={openPanel}
         onKeyDown={handleKeyDown}

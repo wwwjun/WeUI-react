@@ -102,7 +102,7 @@ const rangePicker: DocEntry = {
   id: "range-picker",
   title: "RangePicker",
   subtitle: "日期范围选择",
-  description: "双面板月历联动翻月，第一次选起点、第二次选终点（终点早于起点则重新开始）；选终点期间悬停预览区间；两端均可手输，allowClear 清空。",
+  description: "单输入框显示 start ~ end，双面板月历联动翻月：第一次选起点、第二次选终点（终点早于起点则重新开始）；选终点期间悬停预览区间；输入框可手输两个日期 Enter 确认，allowClear 清空。",
   demos: [
     {
       title: "基本用法",
@@ -136,8 +136,8 @@ const rangePicker: DocEntry = {
         { name: "disabledDate", type: "(date: Date) => boolean", description: "返回 true 的日期禁用" },
         { name: "allowClear", type: "boolean", default: "false", description: "有值时悬停显示清空按钮" },
         { name: "disabled", type: "boolean", description: "禁用" },
-        { name: "placeholder", type: "[string, string] | string", default: '["开始日期", "结束日期"]', description: "占位文字" },
-        { name: "separator", type: "ReactNode", default: '"~"', description: "起止分隔符" },
+        { name: "placeholder", type: "[string, string] | string", default: '"开始日期 ~ 结束日期"', description: "占位文字；数组以分隔符拼接" },
+        { name: "separator", type: "string", default: '"~"', description: "起止分隔符" },
       ],
     },
   ],

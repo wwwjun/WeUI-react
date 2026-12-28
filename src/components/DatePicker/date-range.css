@@ -1,4 +1,4 @@
-/* DateRangePicker：双输入下划线 + 双面板月历（联动翻月、悬停预览） */
+/* DateRangePicker：单输入框（start ~ end）+ 双面板月历（联动翻月、悬停预览） */
 .ax-daterange {
   position: relative;
   display: inline-flex;
@@ -7,9 +7,9 @@
 
 .ax-daterange__input {
   box-sizing: border-box;
-  width: var(--datepicker-w);
+  width: calc(var(--datepicker-w) * 2);
   min-height: var(--size-control-md);
-  padding: 0 var(--space-2xs);
+  padding: 0 var(--space-lg);
   background: var(--color-surface);
   border: 0;
   border-bottom: var(--border-thin) solid var(--color-border);
@@ -19,10 +19,6 @@
   font-variant-numeric: tabular-nums;
   color: var(--color-text);
   text-align: center;
-}
-
-.ax-daterange__input:first-child {
-  padding-left: var(--space-sm);
 }
 
 .ax-daterange__input::placeholder {
@@ -41,18 +37,6 @@
 .ax-daterange__input:disabled {
   opacity: 0.4;
   cursor: not-allowed;
-}
-
-.ax-daterange__separator {
-  flex: none;
-  padding: 0 var(--space-2xs);
-  font-size: var(--text-sm);
-  color: var(--color-text-muted);
-}
-
-/* 右端留出图标位 */
-.ax-daterange__input:last-of-type {
-  padding-right: var(--space-lg);
 }
 
 .ax-daterange__icon {
