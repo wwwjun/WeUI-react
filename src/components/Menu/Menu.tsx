@@ -57,7 +57,7 @@ function isDivider(entry: MenuEntry): entry is MenuDivider {
 }
 
 /**
- * Menu · 就地渲染的导航菜单（参照 antd）：vertical 弹出子级、horizontal 顶栏下弹、inline 行内展开缩进；
+ * Menu · 就地渲染的导航菜单：vertical 弹出子级、horizontal 顶栏下弹、inline 行内展开缩进；
  * 选中信号：vertical/inline 左侧 2px action 线 + surface-muted 底，horizontal 底部 2px action 线；
  * 弹出子级 ≤1 层，更深层级行内展开。
  */
@@ -79,6 +79,8 @@ export function Menu({ items, mode = "vertical", selectedKey, defaultSelectedKey
     if (item.disabled) return;
     setSelected(item.key);
     onSelect?.(item.key);
+    // 选中叶子项后收起所有弹出子菜单
+    setSubOpenKey(null);
   };
 
   const toggleInline = (key: string) => {

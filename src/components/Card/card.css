@@ -87,7 +87,7 @@
   justify-content: space-between;
 }
 
-/* equal：均分 + 1px 竖线分隔（antd 风格），项内自撑高度 */
+/* equal：均分 + 1px 竖线分隔，项内自撑高度 */
 .ax-card__actions--equal {
   gap: 0;
   padding: 0;

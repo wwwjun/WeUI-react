@@ -19,7 +19,7 @@ export interface DemoDef {
   block?: boolean;
 }
 
-/** 组件 API 的一个分组（对应 antd 的「API」下小节） */
+/** 组件 API 的一个分组（API 表下的小节） */
 export interface ApiSection {
   section: string;
   rows: PropRow[];

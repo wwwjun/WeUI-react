@@ -46,7 +46,7 @@ export function HomePage() {
         到复杂控件 <Link href="#/components/table">Table</Link>（排序 / 树数据 / 虚拟滚动 / 列设置持久化）、
         <Link href="#/components/cascader">Cascader</Link>、<Link href="#/components/transfer">Transfer</Link>，
         以及 <Link href="#/components/date-picker">DatePicker</Link>、<Link href="#/components/calendar">Calendar</Link> 等日期控件，
-        均按 antd 的组件清单逐个对照规范实现。
+        覆盖表单输入、数据展示、导航与反馈等常用场景，全部按统一的语义 token 与规范实现。
       </p>
       <div className="doc-demo-canvas" style={{ border: "var(--border-thin) solid var(--color-border)", borderRadius: "var(--radius-md)", marginBottom: "var(--space-lg)" }}>
         <Button variant="primary">保存</Button>

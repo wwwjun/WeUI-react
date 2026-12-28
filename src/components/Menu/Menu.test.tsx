@@ -70,6 +70,9 @@ describe("Menu", () => {
     expect(panel).not.toBeNull();
     await userEvent.click(panel!.querySelector(".ax-menu__item")!);
     expect(onSelect).toHaveBeenCalledWith("album-a");
+    // 选中叶子项后弹出子面板收起
+    expect(document.querySelector(".ax-menu__panel--sub")).toBeNull();
+    expect(screen.getByRole("menuitem", { name: /册页/ }).getAttribute("aria-expanded")).toBe("false");
   });
 
   it("inline 模式：子级行内展开，不弹面板", async () => {

@@ -19,7 +19,7 @@ export interface DescriptionsProps {
   column?: number;
   /** 布局：horizontal 键值同行（默认）/ vertical 键上值下 */
   layout?: DescriptionsLayout;
-  /** 带边框变体：1px 表格线 + 键列底色（bordered 下不显示冒号，对齐 antd） */
+  /** 带边框变体：1px 表格线 + 键列底色（bordered 下不显示冒号） */
   bordered?: boolean;
   /** 密度：md 默认 / sm 紧凑（仅 bordered 单元格内距变化） */
   size?: DescriptionsSize;

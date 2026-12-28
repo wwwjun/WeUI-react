@@ -177,7 +177,7 @@ const menu: DocEntry = {
   id: "menu",
   title: "Menu",
   subtitle: "菜单",
-  description: "就地渲染的导航菜单（参照 antd）：vertical 弹出子级、horizontal 顶栏下弹、inline 侧边行内展开；分组、分隔线、图标、danger；选中信号 vertical/inline 为左侧 2px action 线，horizontal 为底部 2px action 线。",
+  description: "就地渲染的导航菜单：vertical 弹出子级、horizontal 顶栏下弹、inline 侧边行内展开；支持分组、分隔线、图标与 danger 项；选中项以 2px action 线 + surface-muted 底标识。",
   demos: [
     {
       title: "垂直导航（默认）",

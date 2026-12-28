@@ -63,7 +63,7 @@
   pointer-events: none;
 }
 
-/* 清空按钮：可点击；悬停组件时替换日历图标（参照 antd） */
+/* 清空按钮：可点击；悬停组件时替换日历图标 */
 .ax-daterange__clear {
   box-sizing: border-box;
   padding: 0;

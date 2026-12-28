@@ -27,7 +27,7 @@ export interface DateRangePickerProps {
 type Phase = "start" | "end";
 
 /**
- * DateRangePicker：参照 antd 双面板月历（联动翻月）。
+ * DateRangePicker：双面板月历（联动翻月）。
  * 第一次选起点、第二次选终点（终点早于起点则重新开始）；选终点期间悬停预览区间；
  * 面板复用 Calendar，两端均可手输、Enter 确认。
  */

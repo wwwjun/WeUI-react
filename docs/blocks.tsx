@@ -10,7 +10,7 @@ export function CodeBlock({ code }: { code: string }) {
   );
 }
 
-/** 演示容器：画布实时渲染 + 底栏切换源码（对齐 antd 的 Demo 预览体验） */
+/** 演示容器：画布实时渲染 + 底栏切换源码 */
 export function Demo({ demo }: { demo: DemoDef }) {
   const [showCode, setShowCode] = useState(false);
   return (
@@ -34,7 +34,7 @@ export function Demo({ demo }: { demo: DemoDef }) {
   );
 }
 
-/** 属性表（对齐 antd 的 API 表：参数 / 说明 / 类型 / 默认值） */
+/** 属性表（参数 / 说明 / 类型 / 默认值） */
 export function PropsTable({ rows }: { rows: PropRow[] }) {
   return (
     <div className="doc-table-wrap">

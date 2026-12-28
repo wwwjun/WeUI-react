@@ -102,7 +102,7 @@ const rangePicker: DocEntry = {
   id: "range-picker",
   title: "RangePicker",
   subtitle: "日期范围选择",
-  description: "参照 antd：双面板月历联动翻月，第一次选起点、第二次选终点（终点早于起点则重新开始）；选终点期间悬停预览区间；两端均可手输，allowClear 清空。",
+  description: "双面板月历联动翻月，第一次选起点、第二次选终点（终点早于起点则重新开始）；选终点期间悬停预览区间；两端均可手输，allowClear 清空。",
   demos: [
     {
       title: "基本用法",
