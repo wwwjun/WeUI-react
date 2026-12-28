@@ -49,6 +49,18 @@ describe("Popconfirm", () => {
     expect(onConfirm).toHaveBeenCalledTimes(1);
   });
 
+  it("打开后再点触发器收起（toggle）", async () => {
+    render(<Popconfirm title="确认？" trigger={<Button>操作</Button>} />);
+    const trigger = screen.getByRole("button", { name: "操作" });
+    await userEvent.click(trigger);
+    expect(screen.getByText("确认？")).toBeInTheDocument();
+    await userEvent.click(trigger);
+    expect(screen.queryByText("确认？")).toBeNull();
+    // 关闭后可再次打开
+    await userEvent.click(trigger);
+    expect(screen.getByText("确认？")).toBeInTheDocument();
+  });
+
   it("danger 确认按钮转 danger 形态", () => {
     render(<Popconfirm title="删除？" danger trigger={<Button>删除</Button>} defaultOpen />);
     expect(screen.getByRole("button", { name: "确认" }).className).toMatch(/ax-button--danger/);

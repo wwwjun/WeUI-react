@@ -1,4 +1,4 @@
-import { render, screen } from "@testing-library/react";
+import { act, render, screen } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
 import { afterEach, describe, expect, it, vi } from "vitest";
 import { Code, Mark, Paragraph, Text, Title } from "./Typography";
@@ -102,6 +102,35 @@ describe("Text 复制按钮", () => {
       </Text>,
     );
     expect(screen.queryByRole("button", { name: "复制" })).toBeNull();
+  });
+
+  it("连点复制时重置反馈计时：2 秒内第二次点击后仍显示「已复制」", async () => {
+    vi.useFakeTimers();
+    try {
+      const writeText = vi.fn().mockResolvedValue(undefined);
+      vi.stubGlobal("navigator", { ...navigator, clipboard: { writeText } });
+      render(<Text copyable>溪山行旅</Text>);
+      const btn = screen.getByRole("button", { name: "复制" });
+      // 第一次点击：显示「已复制」，计时 2s
+      await act(async () => {
+        btn.dispatchEvent(new MouseEvent("click", { bubbles: true }));
+        await Promise.resolve();
+      });
+      expect(screen.getByRole("button", { name: "已复制" })).toBeInTheDocument();
+      // 1.5s 后再点：旧计时器应被重置，再过 0.6s（距首次点击 2.1s）仍是「已复制」
+      act(() => vi.advanceTimersByTime(1500));
+      await act(async () => {
+        btn.dispatchEvent(new MouseEvent("click", { bubbles: true }));
+        await Promise.resolve();
+      });
+      act(() => vi.advanceTimersByTime(600));
+      expect(screen.getByRole("button", { name: "已复制" })).toBeInTheDocument();
+      // 距第二次点击 2s 后回落
+      act(() => vi.advanceTimersByTime(1500));
+      expect(screen.getByRole("button", { name: "复制" })).toBeInTheDocument();
+    } finally {
+      vi.useRealTimers();
+    }
   });
 });
 

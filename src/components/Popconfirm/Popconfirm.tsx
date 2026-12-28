@@ -61,7 +61,8 @@ export function Popconfirm(props: PopconfirmProps) {
         "aria-expanded": open,
         onClick: (event: MouseEvent) => {
           (trigger.props as { onClick?: (e: MouseEvent) => void }).onClick?.(event);
-          setOpen(true);
+          // 触发器即锚点，被外点关闭排除在外：再点一次切换收起
+          setOpen(!open);
         },
       } as Record<string, unknown>)
     : null;

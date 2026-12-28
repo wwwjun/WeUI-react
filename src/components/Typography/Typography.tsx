@@ -1,4 +1,4 @@
-import { useState, type ReactNode } from "react";
+import { useEffect, useRef, useState, type ReactNode } from "react";
 import { cx } from "../../utils";
 
 export type TitleLevel = 1 | 2 | 3 | 4;
@@ -39,6 +39,16 @@ function extractText(children: ReactNode): string {
 /** 复制按钮 · 12px 文字按钮，点击写剪贴板并给出文字反馈（悬停转 action） */
 export function CopyButton({ text }: { text: string }) {
   const [copied, setCopied] = useState(false);
+  /** 反馈计时器：连点时重置，卸载时清理 */
+  const copiedTimer = useRef<number | null>(null);
+
+  useEffect(
+    () => () => {
+      if (copiedTimer.current !== null) window.clearTimeout(copiedTimer.current);
+    },
+    [],
+  );
+
   return (
     <button
       type="button"
@@ -48,8 +58,12 @@ export function CopyButton({ text }: { text: string }) {
         if (!text) return;
         navigator.clipboard?.writeText(text).then(
           () => {
+            if (copiedTimer.current !== null) window.clearTimeout(copiedTimer.current);
             setCopied(true);
-            setTimeout(() => setCopied(false), 2000);
+            copiedTimer.current = window.setTimeout(() => {
+              copiedTimer.current = null;
+              setCopied(false);
+            }, 2000);
           },
           () => {
             /* 剪贴板不可用时保持原状，不假装复制成功 */
