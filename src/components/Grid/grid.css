@@ -18,6 +18,11 @@
 .ax-space--lg { gap: var(--space-lg); }
 .ax-space--xl { gap: var(--space-xl); }
 
+/* 交叉轴对齐：默认 center（基类已有），非默认走修饰类 */
+.ax-space--align-start { align-items: flex-start; }
+.ax-space--align-end { align-items: flex-end; }
+.ax-space--align-baseline { align-items: baseline; }
+
 .ax-space--wrap {
   flex-wrap: wrap;
 }
@@ -25,10 +30,6 @@
 /* 包装层不产生盒子：item 与 split 成为 ax-space 的直接 flex 项参与 gap */
 .ax-space__item {
   display: contents;
-}
-
-.ax-space--vertical {
-  flex-direction: column;
 }
 
 /* 分隔线：复用 Divider 的取值 */
@@ -44,26 +45,40 @@
   --row-gutter: var(--space-md);
   display: grid;
   grid-template-columns: repeat(12, minmax(0, 1fr));
-  gap: var(--row-gutter);
+  column-gap: var(--row-gutter);
+  row-gap: var(--row-gutter-y, var(--row-gutter));
 }
 
 .ax-col {
-  grid-column: span 12;
+  grid-column-end: span 12;
   min-width: 0;
 }
 
-.ax-col--1 { grid-column: span 1; }
-.ax-col--2 { grid-column: span 2; }
-.ax-col--3 { grid-column: span 3; }
-.ax-col--4 { grid-column: span 4; }
-.ax-col--5 { grid-column: span 5; }
-.ax-col--6 { grid-column: span 6; }
-.ax-col--7 { grid-column: span 7; }
-.ax-col--8 { grid-column: span 8; }
-.ax-col--9 { grid-column: span 9; }
-.ax-col--10 { grid-column: span 10; }
-.ax-col--11 { grid-column: span 11; }
-.ax-col--12 { grid-column: span 12; }
+.ax-col--1 { grid-column-end: span 1; }
+.ax-col--2 { grid-column-end: span 2; }
+.ax-col--3 { grid-column-end: span 3; }
+.ax-col--4 { grid-column-end: span 4; }
+.ax-col--5 { grid-column-end: span 5; }
+.ax-col--6 { grid-column-end: span 6; }
+.ax-col--7 { grid-column-end: span 7; }
+.ax-col--8 { grid-column-end: span 8; }
+.ax-col--9 { grid-column-end: span 9; }
+.ax-col--10 { grid-column-end: span 10; }
+.ax-col--11 { grid-column-end: span 11; }
+.ax-col--12 { grid-column-end: span 12; }
+
+/* 偏移：start 落到 offset+1 列，与 span 类组合 */
+.ax-col--offset-1 { grid-column-start: 2; }
+.ax-col--offset-2 { grid-column-start: 3; }
+.ax-col--offset-3 { grid-column-start: 4; }
+.ax-col--offset-4 { grid-column-start: 5; }
+.ax-col--offset-5 { grid-column-start: 6; }
+.ax-col--offset-6 { grid-column-start: 7; }
+.ax-col--offset-7 { grid-column-start: 8; }
+.ax-col--offset-8 { grid-column-start: 9; }
+.ax-col--offset-9 { grid-column-start: 10; }
+.ax-col--offset-10 { grid-column-start: 11; }
+.ax-col--offset-11 { grid-column-start: 12; }
 
 /* 栅格间距阶梯：默认 md，可用修饰类改 */
 .ax-row--gutter-xs { --row-gutter: var(--space-xs); }
@@ -90,9 +105,14 @@
   min-width: 0;
 }
 
-.ax-layout__content,
-.ax-layout__footer {
+/* 只有 Content 撑满剩余高度；Header / Footer 保持内容高度 */
+.ax-layout__content {
   flex: 1 1 auto;
+}
+
+.ax-layout__header,
+.ax-layout__footer {
+  flex: 0 0 auto;
 }
 
 .ax-layout__sider {
@@ -103,7 +123,7 @@
 /* 窄屏：栅格堆叠为 1 列；侧栏回到内容上方（窄屏断点与表单两列一致，768） */
 @media (max-width: 767px) {
   .ax-col[class*="ax-col--"] {
-    grid-column: span 12;
+    grid-column-end: span 12;
   }
 
   .ax-layout--has-sider {
@@ -114,4 +134,66 @@
     border-right: 0;
     border-bottom: var(--border-thin) solid var(--color-border);
   }
+}
+
+/* 响应式跨列：双类提高优先级压过窄屏堆叠；min-width 断点窄到宽级联覆盖
+   断点：<576 xs / ≥576 sm / ≥768 md / ≥992 lg，与全局断点体系一致 */
+@media (max-width: 575px) {
+  .ax-col.ax-col--xs-1 { grid-column-end: span 1; }
+  .ax-col.ax-col--xs-2 { grid-column-end: span 2; }
+  .ax-col.ax-col--xs-3 { grid-column-end: span 3; }
+  .ax-col.ax-col--xs-4 { grid-column-end: span 4; }
+  .ax-col.ax-col--xs-5 { grid-column-end: span 5; }
+  .ax-col.ax-col--xs-6 { grid-column-end: span 6; }
+  .ax-col.ax-col--xs-7 { grid-column-end: span 7; }
+  .ax-col.ax-col--xs-8 { grid-column-end: span 8; }
+  .ax-col.ax-col--xs-9 { grid-column-end: span 9; }
+  .ax-col.ax-col--xs-10 { grid-column-end: span 10; }
+  .ax-col.ax-col--xs-11 { grid-column-end: span 11; }
+  .ax-col.ax-col--xs-12 { grid-column-end: span 12; }
+}
+
+@media (min-width: 576px) {
+  .ax-col.ax-col--sm-1 { grid-column-end: span 1; }
+  .ax-col.ax-col--sm-2 { grid-column-end: span 2; }
+  .ax-col.ax-col--sm-3 { grid-column-end: span 3; }
+  .ax-col.ax-col--sm-4 { grid-column-end: span 4; }
+  .ax-col.ax-col--sm-5 { grid-column-end: span 5; }
+  .ax-col.ax-col--sm-6 { grid-column-end: span 6; }
+  .ax-col.ax-col--sm-7 { grid-column-end: span 7; }
+  .ax-col.ax-col--sm-8 { grid-column-end: span 8; }
+  .ax-col.ax-col--sm-9 { grid-column-end: span 9; }
+  .ax-col.ax-col--sm-10 { grid-column-end: span 10; }
+  .ax-col.ax-col--sm-11 { grid-column-end: span 11; }
+  .ax-col.ax-col--sm-12 { grid-column-end: span 12; }
+}
+
+@media (min-width: 768px) {
+  .ax-col.ax-col--md-1 { grid-column-end: span 1; }
+  .ax-col.ax-col--md-2 { grid-column-end: span 2; }
+  .ax-col.ax-col--md-3 { grid-column-end: span 3; }
+  .ax-col.ax-col--md-4 { grid-column-end: span 4; }
+  .ax-col.ax-col--md-5 { grid-column-end: span 5; }
+  .ax-col.ax-col--md-6 { grid-column-end: span 6; }
+  .ax-col.ax-col--md-7 { grid-column-end: span 7; }
+  .ax-col.ax-col--md-8 { grid-column-end: span 8; }
+  .ax-col.ax-col--md-9 { grid-column-end: span 9; }
+  .ax-col.ax-col--md-10 { grid-column-end: span 10; }
+  .ax-col.ax-col--md-11 { grid-column-end: span 11; }
+  .ax-col.ax-col--md-12 { grid-column-end: span 12; }
+}
+
+@media (min-width: 992px) {
+  .ax-col.ax-col--lg-1 { grid-column-end: span 1; }
+  .ax-col.ax-col--lg-2 { grid-column-end: span 2; }
+  .ax-col.ax-col--lg-3 { grid-column-end: span 3; }
+  .ax-col.ax-col--lg-4 { grid-column-end: span 4; }
+  .ax-col.ax-col--lg-5 { grid-column-end: span 5; }
+  .ax-col.ax-col--lg-6 { grid-column-end: span 6; }
+  .ax-col.ax-col--lg-7 { grid-column-end: span 7; }
+  .ax-col.ax-col--lg-8 { grid-column-end: span 8; }
+  .ax-col.ax-col--lg-9 { grid-column-end: span 9; }
+  .ax-col.ax-col--lg-10 { grid-column-end: span 10; }
+  .ax-col.ax-col--lg-11 { grid-column-end: span 11; }
+  .ax-col.ax-col--lg-12 { grid-column-end: span 12; }
 }

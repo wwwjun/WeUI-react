@@ -52,7 +52,7 @@ export type {
 } from "./components/Typography/Typography";
 
 export { Space, Row, Col, Layout } from "./components/Grid/Grid";
-export type { SpaceProps, SpaceSize, SpaceDirection, RowProps, RowGutter, ColProps, ColSpan, LayoutProps } from "./components/Grid/Grid";
+export type { SpaceProps, SpaceSize, SpaceDirection, SpaceAlign, RowProps, RowGutter, ColProps, ColSpan, ColOffset, LayoutProps, SiderProps } from "./components/Grid/Grid";
 
 export { Avatar, AvatarGroup } from "./components/Avatar/Avatar";
 export type { AvatarProps, AvatarSize, AvatarStatus, AvatarGroupProps } from "./components/Avatar/Avatar";

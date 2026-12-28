@@ -25,11 +25,11 @@ const space: DocEntry = {
   id: "space",
   title: "Space",
   subtitle: "间距",
-  description: "以间距阶梯统一排布相邻元素；包装层 display: contents，可参与父级 flex gap。",
+  description: "以间距阶梯或自定义数值统一排布相邻元素；包装层 display: contents，可参与父级 flex gap。",
   demos: [
     {
-      title: "方向 / 换行 / 分隔",
-      code: `<Space size="md" split="·">\n  <Text size="sm">竖排</Text>\n  <Text size="sm">横排</Text>\n  <Text size="sm">带分隔</Text>\n</Space>`,
+      title: "方向 / 换行 / 分隔 / 对齐",
+      code: `<Space size="md" split="·">\n  <Text size="sm">竖排</Text>\n  <Text size="sm">横排</Text>\n  <Text size="sm">带分隔</Text>\n</Space>\n<Space size={[16, 8]} wrap>\n  <Text size="sm">水平 16</Text>\n  <Text size="sm">垂直 8</Text>\n</Space>`,
       render: () => (
         <>
           <Space size="md" split="·">
@@ -37,8 +37,13 @@ const space: DocEntry = {
             <Text size="sm">横排</Text>
             <Text size="sm">带分隔</Text>
           </Space>
-          <Space direction="vertical" size="sm">
-            <Text size="sm">第一行</Text>
+          <Space size={[16, 8]} wrap>
+            <Text size="sm">水平 16</Text>
+            <Text size="sm">垂直 8</Text>
+            <Text size="sm">换行排布</Text>
+          </Space>
+          <Space direction="vertical" size="sm" align="start">
+            <Text size="sm">第一行（start 对齐）</Text>
             <Text size="sm">第二行</Text>
           </Space>
         </>
@@ -49,9 +54,10 @@ const space: DocEntry = {
     {
       section: "SpaceProps",
       rows: [
-        { name: "size", type: '"2xs" | "xs" | "sm" | "md" | "lg" | "xl"', default: '"sm"', description: "间距阶梯（space token）" },
+        { name: "size", type: '"2xs"…"xl" | number | [number, number]', default: '"sm"', description: "间距阶梯（space token）；或像素数、[水平, 垂直] 像素元组" },
         { name: "direction", type: '"horizontal" | "vertical"', default: '"horizontal"', description: "排列方向" },
         { name: "wrap", type: "boolean", default: "false", description: "允许换行（仅水平方向有意义）" },
+        { name: "align", type: '"start" | "center" | "end" | "baseline"', default: '"center"', description: "交叉轴对齐" },
         { name: "split", type: "ReactNode", description: "相邻子项之间插入的分隔内容" },
       ],
     },
@@ -62,7 +68,7 @@ const grid: DocEntry = {
   id: "grid",
   title: "Grid",
   subtitle: "栅格（Row / Col）",
-  description: "12 列栅格，gutter 阶梯 xs–xl 控制列间距。",
+  description: "12 列栅格：gutter 阶梯或像素值控制间距；Col 支持 offset 偏移与 xs/sm/md/lg 响应式跨列。",
   demos: [
     {
       title: "12 列布局",
@@ -81,18 +87,38 @@ const grid: DocEntry = {
       ),
       block: true,
     },
+    {
+      title: "偏移与响应式",
+      description: "offset 空出左侧列；xs/sm/md/lg 按 <576 / ≥576 / ≥768 / ≥992 断点覆盖跨列数，窄屏默认堆叠。",
+      code: `<Row gutter="md">\n  <Col span={4} offset={4}>offset 4</Col>\n  <Col span={4}>…</Col>\n</Row>\n<Row gutter="md">\n  <Col xs={12} sm={6} md={4} lg={3}>响应</Col>\n  <Col xs={12} sm={6} md={8} lg={9}>响应</Col>\n</Row>`,
+      render: () => (
+        <div style={{ width: "100%", display: "grid", gap: "var(--space-sm)" }}>
+          <Row gutter="md">
+            <Col span={4} offset={4}>{cell("offset 4 + span 4")}</Col>
+            <Col span={4}>{cell("span 4")}</Col>
+          </Row>
+          <Row gutter="md">
+            <Col xs={12} sm={6} md={4} lg={3}>{cell("12/6/4/3")}</Col>
+            <Col xs={12} sm={6} md={8} lg={9}>{cell("12/6/8/9")}</Col>
+          </Row>
+        </div>
+      ),
+      block: true,
+    },
   ],
   api: [
     {
       section: "RowProps",
       rows: [
-        { name: "gutter", type: '"xs" | "sm" | "md" | "lg" | "xl"', default: '"md"', description: "列间距阶梯" },
+        { name: "gutter", type: '"xs"…"xl" | number | [number, number]', default: '"md"', description: "间距：阶梯、像素数或 [水平, 垂直] 像素元组" },
       ],
     },
     {
       section: "ColProps",
       rows: [
         { name: "span", type: "1–12", default: "12", description: "占列数，默认整行" },
+        { name: "offset", type: "0–11", default: "0", description: "左侧空出的列数" },
+        { name: "xs / sm / md / lg", type: "1–12", description: "<576 / ≥576 / ≥768 / ≥992 断点下的跨列数；未设置的断点窄屏堆叠为 12" },
       ],
     },
   ],
@@ -132,8 +158,8 @@ const layout: DocEntry = {
             </Layout.Header>
             <Layout>
               <Layout.Sider
+                width={148}
                 style={{
-                  flex: "0 0 148px",
                   padding: "var(--space-md) var(--space-md)",
                   background: "var(--color-surface-muted)",
                 }}
@@ -227,9 +253,9 @@ const layout: DocEntry = {
       section: "Layout 子组件",
       rows: [
         { name: "Layout.Header", type: "LayoutPartProps", description: "页头" },
-        { name: "Layout.Sider", type: "LayoutPartProps", description: "侧栏" },
-        { name: "Layout.Content", type: "LayoutPartProps", description: "内容区" },
-        { name: "Layout.Footer", type: "LayoutPartProps", description: "页脚" },
+        { name: "Layout.Sider", type: "SiderProps", description: "侧栏；width 定宽（px），默认由内容撑开" },
+        { name: "Layout.Content", type: "LayoutPartProps", description: "内容区，自动撑满剩余高度" },
+        { name: "Layout.Footer", type: "LayoutPartProps", description: "页脚，保持内容高度" },
       ],
     },
   ],
