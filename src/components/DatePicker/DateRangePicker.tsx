@@ -83,13 +83,9 @@ export function DateRangePicker(props: DateRangePickerProps) {
       setPhase("end");
       return;
     }
-    // 终点早于起点：重新开始
-    if (start && iso < start) {
-      setDraftStart(iso);
-      setPhase("end");
-      return;
-    }
-    setRange([start, iso]);
+    // 第二击任意日期都能成区间：早于起点时两者交换，较早者为起点
+    const range: [string, string] = start && iso < start ? [iso, start] : [start, iso];
+    setRange(range);
     setDraftStart("");
     setOpen(false);
   };

@@ -42,17 +42,22 @@ describe("DateRangePicker", () => {
     expect(document.querySelectorAll(".ax-calendar__day--in-range").length).toBeGreaterThan(0);
   });
 
-  it("终点早于起点：重新开始，不产生非法区间", async () => {
+  it("第二击早于起点：自动交换为合法区间并关闭", async () => {
     const onChange = vi.fn();
     render(<DateRangePicker defaultValue={["2026-03-01", "2026-03-31"]} onChange={onChange} />);
     await openPanel();
     await userEvent.click(document.querySelector<HTMLElement>("[data-date='2026-03-10']")!);
+    // 点击起点之前的日期：3-05 成为起点，3-10 成为终点
     await userEvent.click(document.querySelector<HTMLElement>("[data-date='2026-03-05']")!);
-    expect(onChange).not.toHaveBeenCalled();
-    // 3-05 成为新起点，仍处于选终点阶段
-    expect(screen.getByLabelText("日期范围")).toHaveValue("2026-03-05 ~ ");
+    expect(onChange).toHaveBeenCalledWith(["2026-03-05", "2026-03-10"]);
+    expect(screen.getByLabelText("日期范围")).toHaveValue("2026-03-05 ~ 2026-03-10");
+    expect(screen.getByLabelText("日期范围")).toHaveAttribute("aria-expanded", "false");
+    // 同日两击也是合法单日区间
+    onChange.mockClear();
+    await openPanel();
     await userEvent.click(document.querySelector<HTMLElement>("[data-date='2026-03-15']")!);
-    expect(onChange).toHaveBeenCalledWith(["2026-03-05", "2026-03-15"]);
+    await userEvent.click(document.querySelector<HTMLElement>("[data-date='2026-03-15']")!);
+    expect(onChange).toHaveBeenCalledWith(["2026-03-15", "2026-03-15"]);
   });
 
   it("手输两个日期 Enter 提交", async () => {
