@@ -1,4 +1,4 @@
-import { useRef, type KeyboardEvent as ReactKeyboardEvent, type ReactNode } from "react";
+import { useRef, useState, type KeyboardEvent as ReactKeyboardEvent, type ReactNode } from "react";
 import { useControllableState } from "../_hooks";
 import { cx } from "../../utils";
 
@@ -45,10 +45,13 @@ export function Rate(props: RateProps) {
     defaultValue ?? 0,
     onChange ? (next, prev) => onChange(next ?? 0, prev ?? 0) : undefined,
   );
+  /** 悬停预览：划过到第 n 颗时预览 n 星，离开恢复实际值 */
+  const [hovered, setHovered] = useState<number | null>(null);
   const starsRef = useRef<HTMLDivElement | null>(null);
 
   const current = value ?? 0;
-  const text = renderText ? renderText(current, max) : `${current.toFixed(1)} / ${max}`;
+  const shown = hovered ?? current;
+  const text = renderText ? renderText(shown, max) : `${shown.toFixed(1)} / ${max}`;
 
   const focusStar = (star: number) => {
     starsRef.current
@@ -93,7 +96,7 @@ export function Rate(props: RateProps) {
 
   const starList = Array.from({ length: max }, (_, index) => {
     const star = index + 1;
-    const filled = current >= star;
+    const filled = shown >= star;
     if (readOnly) {
       return (
         <span key={star} data-testid="ax-rate-star" className={cx("ax-rate__star", "ax-rate__star--readonly", { "ax-rate__star--filled": filled })}>
@@ -112,6 +115,7 @@ export function Rate(props: RateProps) {
         data-testid="ax-rate-star"
         className={cx("ax-rate__star", { "ax-rate__star--filled": filled })}
         onClick={() => setValue(star)}
+        onMouseEnter={() => setHovered(star)}
       >
         <Star filled={filled} />
       </button>
@@ -127,6 +131,7 @@ export function Rate(props: RateProps) {
         aria-valuenow={readOnly ? current : undefined}
         className="ax-rate__stars"
         onKeyDown={handleKeyDown}
+        onMouseLeave={() => setHovered(null)}
       >
         {starList}
       </div>

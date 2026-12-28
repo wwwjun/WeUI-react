@@ -68,6 +68,23 @@ describe("Carousel", () => {
     expect(onChange).toHaveBeenCalledWith(2);
   });
 
+  it("指针悬停时暂停自动播放，移出恢复", () => {
+    vi.useFakeTimers();
+    const onChange = vi.fn();
+    renderCarousel({ onChange });
+    const region = screen.getByRole("region", { name: "画卷轮播" });
+    fireEvent.mouseEnter(region);
+    act(() => {
+      vi.advanceTimersByTime(12000);
+    });
+    expect(onChange).not.toHaveBeenCalled();
+    fireEvent.mouseLeave(region);
+    act(() => {
+      vi.advanceTimersByTime(5000);
+    });
+    expect(onChange).toHaveBeenCalledWith(1);
+  });
+
   it("reduced-motion 下不渲染暂停按钮、不自动播放", () => {
     const matchMedia = vi.spyOn(window, "matchMedia");
     matchMedia.mockImplementation(((query: string) => ({

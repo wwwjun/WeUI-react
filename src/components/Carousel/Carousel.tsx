@@ -26,6 +26,8 @@ export function Carousel(props: CarouselProps) {
   const count = slides.length;
   const [index, setIndex] = useState(0);
   const [paused, setPaused] = useState(false);
+  /** 指针悬停在轮播上时暂停自动播放，移出恢复 */
+  const [hovering, setHovering] = useState(false);
   const [reduced] = useState(() =>
     typeof window !== "undefined" && typeof window.matchMedia === "function"
       ? window.matchMedia("(prefers-reduced-motion: reduce)").matches
@@ -42,7 +44,7 @@ export function Carousel(props: CarouselProps) {
     onChange?.(wrapped);
   };
 
-  const spinning = autoplay && !paused && !reduced && count > 1;
+  const spinning = autoplay && !paused && !hovering && !reduced && count > 1;
 
   useEffect(() => {
     if (!spinning) return;
@@ -69,6 +71,8 @@ export function Carousel(props: CarouselProps) {
       aria-label={ariaLabel}
       className={cx("ax-carousel", className)}
       onKeyDown={onKeyDown}
+      onMouseEnter={() => setHovering(true)}
+      onMouseLeave={() => setHovering(false)}
     >
       <div className="ax-carousel__viewport">
         <div
@@ -96,7 +100,7 @@ export function Carousel(props: CarouselProps) {
               aria-label="上一张"
               onClick={() => go(indexRef.current - 1)}
             >
-              <Icon name="left" />
+              <Icon name="left" size="sm" />
             </button>
             <button
               type="button"
@@ -104,7 +108,7 @@ export function Carousel(props: CarouselProps) {
               aria-label="下一张"
               onClick={() => go(indexRef.current + 1)}
             >
-              <Icon name="right" />
+              <Icon name="right" size="sm" />
             </button>
           </>
         ) : null}

@@ -64,6 +64,9 @@
 
 .ax-notification__close {
   flex: none;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
   width: var(--size-touch-min);
   height: var(--size-touch-min);
   margin: calc(-1 * var(--space-xs));
@@ -72,9 +75,8 @@
   border: 0;
   border-radius: 0;
   color: var(--color-text-muted);
-  font-size: var(--text-md);
-  line-height: 1;
   cursor: pointer;
+  transition: color var(--motion-fast) var(--ease);
 }
 
 .ax-notification__close:focus-visible {

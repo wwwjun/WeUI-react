@@ -365,7 +365,7 @@ export function Table(props: TableProps) {
                       <button type="button" className="ax-table__sort" onClick={() => toggleSort(column)}>
                         {column.title}
                         <span aria-hidden="true" className={cx("ax-table__arrows", { "ax-table__arrows--on": sortKey === column.key })}>
-                          ↕
+                          <Icon name="sort" />
                         </span>
                       </button>
                     ) : (

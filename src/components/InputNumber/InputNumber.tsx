@@ -1,5 +1,6 @@
 import { useEffect, useId, useRef, useState, type InputHTMLAttributes, type ReactNode } from "react";
 import { cx } from "../../utils";
+import { Icon } from "../Icon/Icon";
 
 export interface InputNumberProps
   extends Omit<InputHTMLAttributes<HTMLInputElement>, "type" | "value" | "defaultValue" | "onChange" | "step"> {
@@ -122,7 +123,7 @@ export function InputNumber(props: InputNumberProps) {
             disabled={disabled || atMax}
             onClick={() => bump(step)}
           >
-            +
+            <Icon name="plus" size="sm" />
           </button>
           <button
             type="button"
@@ -131,7 +132,7 @@ export function InputNumber(props: InputNumberProps) {
             disabled={disabled || atMin}
             onClick={() => bump(-step)}
           >
-            −
+            <Icon name="minus" size="sm" />
           </button>
         </span>
       </span>

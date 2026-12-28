@@ -57,10 +57,21 @@
   background: none;
   border: 0;
   border-radius: 0;
-  font-size: var(--text-sm);
-  line-height: 1;
-  color: var(--color-text);
+  color: var(--color-text-muted);
   cursor: pointer;
+  transition:
+    color var(--motion-fast) var(--ease),
+    background var(--motion-fast) var(--ease);
+}
+
+.ax-input-number__step:hover:not(:disabled) {
+  background: var(--color-surface-muted);
+  color: var(--color-action);
+}
+
+.ax-input-number__step:active:not(:disabled) {
+  background: var(--color-surface-muted);
+  color: var(--color-action-active);
 }
 
 .ax-input-number__step:focus-visible {

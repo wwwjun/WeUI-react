@@ -94,8 +94,15 @@
 }
 
 .ax-table__arrows {
-  font-size: var(--text-xs);
+  display: inline-flex;
+  align-items: center;
   color: var(--color-border-strong);
+}
+
+/* 排序指示图标 14px，与表头文字同高 */
+.ax-table__arrows .ax-icon {
+  width: 14px;
+  height: 14px;
 }
 
 .ax-table__arrows--on {

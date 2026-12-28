@@ -1,6 +1,7 @@
 import { useEffect, useState, type ReactNode } from "react";
 import { createPortal } from "react-dom";
 import { useControllableState } from "../_hooks";
+import { Icon } from "../Icon/Icon";
 import { cx } from "../../utils";
 
 export interface NotificationProps {
@@ -91,7 +92,7 @@ export function Notification(props: NotificationProps) {
           aria-label="关闭通知"
           onClick={close}
         >
-          ×
+          <Icon name="close" size="sm" />
         </button>
       </div>
       {content !== undefined ? <div className="ax-notification__content">{content}</div> : null}

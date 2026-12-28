@@ -94,7 +94,7 @@ export function Toast(props: ToastProps) {
         <span className="ax-toast__content">{content}</span>
         {closable ? (
           <button type="button" className="ax-toast__close" aria-label="关闭" onClick={() => setOpen(false)}>
-            ×
+            <Icon name="close" size="sm" />
           </button>
         ) : null}
       </div>

@@ -325,3 +325,21 @@ table.doc-table {
   line-height: var(--leading-normal);
   color: var(--color-text-muted);
 }
+
+/* FloatButton 容器内演示：fixed 改 absolute，画布内右下展示 */
+.doc-floatbox {
+  position: relative;
+  width: 100%;
+  height: 220px;
+  display: flex;
+  align-items: flex-start;
+  padding: var(--space-md);
+  background: var(--color-surface);
+  border: var(--border-thin) solid var(--color-border);
+  border-radius: var(--radius-md);
+}
+
+.doc-floatbox > .ax-floatbutton,
+.doc-floatbox .ax-floatbutton-group {
+  position: absolute;
+}

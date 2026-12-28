@@ -36,15 +36,15 @@
   visibility: hidden;
 }
 
-/* 箭头：方框按钮 + 点击区外扩到 44 */
+/* 箭头：32px 方按钮 + 点击区外扩到 44；悬停转 action，按下反色 */
 .ax-carousel__arrow {
   position: absolute;
   top: 50%;
   display: inline-flex;
   align-items: center;
   justify-content: center;
-  width: var(--size-control-md);
-  height: var(--size-control-md);
+  width: var(--size-control-sm);
+  height: var(--size-control-sm);
   padding: 0;
   background: var(--color-surface);
   border: var(--border-thin) solid var(--color-border-strong);
@@ -52,15 +52,21 @@
   color: var(--color-text);
   cursor: pointer;
   transform: translateY(-50%);
-  transition: background var(--motion-fast) var(--ease), border-color var(--motion-fast) var(--ease);
+  transition:
+    background var(--motion-fast) var(--ease),
+    border-color var(--motion-fast) var(--ease),
+    color var(--motion-fast) var(--ease);
 }
 
 .ax-carousel__arrow:hover {
-  background: var(--color-surface-muted);
+  border-color: var(--color-action);
+  color: var(--color-action);
 }
 
 .ax-carousel__arrow:active {
+  background: var(--color-action);
   border-color: var(--color-action);
+  color: var(--color-on-action);
 }
 
 .ax-carousel__arrow:focus-visible {
@@ -126,6 +132,10 @@
   transition: background var(--motion-fast) var(--ease);
 }
 
+.ax-carousel__dot:hover .ax-carousel__dot-mark {
+  background: var(--color-text-muted);
+}
+
 .ax-carousel__dot--current .ax-carousel__dot-mark {
   background: var(--color-action);
 }
@@ -141,10 +151,15 @@
   border-radius: 0;
   color: var(--color-text-muted);
   cursor: pointer;
+  transition: color var(--motion-fast) var(--ease);
 }
 
 .ax-carousel__pause:hover {
   color: var(--color-action);
+}
+
+.ax-carousel__pause:active {
+  color: var(--color-text);
 }
 
 .ax-carousel__pause:focus-visible {

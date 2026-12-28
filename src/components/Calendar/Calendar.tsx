@@ -1,5 +1,6 @@
 import { useMemo, useState, type KeyboardEvent as ReactKeyboardEvent, type MouseEvent as ReactMouseEvent } from "react";
 import { cx } from "../../utils";
+import { Icon } from "../Icon/Icon";
 import {
   WEEK_LABELS,
   addDays,
@@ -137,7 +138,7 @@ export function Calendar(props: CalendarProps) {
               changeView({ year: next.getFullYear(), month: next.getMonth() });
             }}
           >
-            ‹
+            <Icon name="left" size="sm" />
           </button>
         ) : (
           <span className="ax-calendar__nav-spacer" aria-hidden="true" />
@@ -155,7 +156,7 @@ export function Calendar(props: CalendarProps) {
               changeView({ year: next.getFullYear(), month: next.getMonth() });
             }}
           >
-            ›
+            <Icon name="right" size="sm" />
           </button>
         ) : (
           <span className="ax-calendar__nav-spacer" aria-hidden="true" />

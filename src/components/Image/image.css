@@ -52,13 +52,14 @@
 }
 
 .ax-image__retry-mark {
-  font-size: var(--text-2xl);
   color: var(--color-text-muted);
+  transition: color var(--motion-fast) var(--ease);
 }
 
 .ax-image__retry-text {
   font-size: var(--text-sm);
   color: var(--color-text-muted);
+  transition: color var(--motion-fast) var(--ease);
 }
 
 .ax-image__retry:hover .ax-image__retry-text,
@@ -66,7 +67,7 @@
   color: var(--color-action);
 }
 
-/* 预览入口：右上角小按钮，点击区外扩到 44 */
+/* 预览入口：右上角 32px 方按钮（16px 图标），悬停转 action 边框与图标 */
 .ax-image__open {
   position: absolute;
   top: var(--space-xs);
@@ -82,15 +83,29 @@
   border-radius: 0;
   color: var(--color-text);
   cursor: pointer;
+  transition:
+    background var(--motion-fast) var(--ease),
+    border-color var(--motion-fast) var(--ease),
+    color var(--motion-fast) var(--ease);
 }
 
 .ax-image__open:hover {
+  background: var(--color-surface);
+  border-color: var(--color-action);
+  color: var(--color-action);
+}
+
+.ax-image__open:active {
   background: var(--color-surface-muted);
 }
 
 .ax-image__open:focus-visible {
   outline: var(--border-medium) solid var(--color-focus-ring);
   outline-offset: var(--focus-ring-offset);
+}
+
+.ax-image__open-mark {
+  display: block;
 }
 
 .ax-image__open.ax-hit-area {

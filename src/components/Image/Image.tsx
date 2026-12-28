@@ -1,5 +1,6 @@
 import { useState, type CSSProperties } from "react";
 import { cx } from "../../utils";
+import { Icon } from "../Icon/Icon";
 import { Modal } from "../Modal/Modal";
 
 export interface ImageProps {
@@ -41,9 +42,7 @@ export function Image(props: ImageProps) {
           onClick={retry}
           aria-label={`加载失败，点击重试：${alt}`}
         >
-          <span aria-hidden="true" className="ax-image__retry-mark">
-            ↺
-          </span>
+          <Icon name="refresh" size="lg" className="ax-image__retry-mark" />
           <span className="ax-image__retry-text">加载失败 · 点击重试</span>
         </button>
       ) : (
@@ -67,9 +66,7 @@ export function Image(props: ImageProps) {
               aria-label={`查看大图：${alt}`}
               onClick={() => setPreviewing(true)}
             >
-              <span aria-hidden="true" className="ax-image__open-mark">
-                ⤢
-              </span>
+              <Icon name="expand" size="sm" className="ax-image__open-mark" />
             </button>
           ) : null}
         </>

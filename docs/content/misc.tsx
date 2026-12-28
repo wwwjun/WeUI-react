@@ -23,6 +23,13 @@ function BackTopBoxDemo() {
   );
 }
 
+/** Image demo：内联 SVG 封面图，离线也能稳定展示 */
+const COVER =
+  "data:image/svg+xml," +
+  encodeURIComponent(
+    `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 640 360"><rect width="640" height="360" fill="#43554A"/><text x="320" y="196" fill="#FBF8F0" font-family="serif" font-size="64" text-anchor="middle">AxImage</text></svg>`,
+  );
+
 const image: DocEntry = {
   id: "image",
   title: "Image",
@@ -32,11 +39,11 @@ const image: DocEntry = {
     {
       title: "加载与失败",
       description: "alt 必填；preview 可关闭。",
-      code: `<Image src="https://dummyimage.com/640x360" alt="青瓷碗示例图" />\n<Image src="https://broken.example/none.png" alt="必然失败图" preview={false} />`,
+      code: `<Image src={cover} alt="青瓷碗示例图" />\n<Image src="https://broken.example/none.png" alt="必然失败图" preview={false} />`,
       render: () => (
         <>
           <div style={{ width: 240 }}>
-            <Image src="https://dummyimage.com/640x360/43554A/FBF8F0&text=AxImage" alt="青瓷碗示例图" />
+            <Image src={COVER} alt="青瓷碗示例图" />
           </div>
           <div style={{ width: 240 }}>
             <Image src="https://broken.example/none.png" alt="必然失败图" preview={false} />
@@ -62,13 +69,13 @@ const carousel: DocEntry = {
   id: "carousel",
   title: "Carousel",
   subtitle: "轮播",
-  description: "16:9 固定比例容器 + translateX 轨道：左右箭头与键盘 ←→；自动播放底线 5s 并提供暂停按钮；reduced-motion 强制关闭。",
+  description: "16:9 固定比例容器 + translateX 轨道：左右箭头与键盘 ←→；自动播放底线 5s、悬停暂停、提供暂停按钮；reduced-motion 强制关闭。",
   demos: [
     {
       title: "基本用法",
       code: `<Carousel ariaLabel="馆藏轮播" slides={[\n  <div key="1">《溪山行旅》</div>,\n  <div key="2">《早春图》</div>,\n]} />`,
       render: () => (
-        <div style={{ width: 320 }}>
+        <div style={{ width: 480 }}>
           <Carousel
             ariaLabel="馆藏轮播"
             slides={[
@@ -174,8 +181,8 @@ const floatButton: DocEntry = {
       description: "ariaLabel 必填（悬浮按钮没有可见文字）；dot 显示 8px danger 圆点徽标。",
       code: `<FloatButtonGroup>\n  <FloatButton ariaLabel="新建画卷" onClick={() => {}}>\n    <Icon name="plus" />\n  </FloatButton>\n  <FloatButton ariaLabel="消息通知" dot onClick={() => {}}>\n    <Icon name="edit" />\n  </FloatButton>\n</FloatButtonGroup>`,
       render: () => (
-        <>
-          <span style={{ color: "var(--color-text-muted)", fontSize: "var(--text-sm)" }}>右下角：</span>
+        <div className="doc-floatbox">
+          <span style={{ color: "var(--color-text-muted)", fontSize: "var(--text-sm)" }}>悬浮按钮组（画布右下）</span>
           <FloatButtonGroup>
             <FloatButton ariaLabel="新建画卷" onClick={() => undefined}>
               <Icon name="plus" />
@@ -184,7 +191,7 @@ const floatButton: DocEntry = {
               <Icon name="edit" />
             </FloatButton>
           </FloatButtonGroup>
-        </>
+        </div>
       ),
     },
   ],

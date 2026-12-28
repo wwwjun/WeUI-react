@@ -1,4 +1,4 @@
-import { render, screen } from "@testing-library/react";
+import { fireEvent, render, screen } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
 import { describe, expect, it, vi } from "vitest";
 import { Rate } from "./Rate";
@@ -24,6 +24,18 @@ describe("Rate", () => {
     await userEvent.click(screen.getByRole("radio", { name: "4 星" }));
     expect(onChange).toHaveBeenCalledWith(4, 0);
     expect(screen.getByRole("radio", { name: "4 星" })).toBeChecked();
+  });
+
+  it("悬停预览：划过到第 n 颗按 n 星显示，离开恢复实际值", () => {
+    render(<Rate defaultValue={2} />);
+    const stars = screen.getAllByTestId("ax-rate-star");
+    fireEvent.mouseEnter(stars[3]);
+    expect(stars[2]).toHaveClass("ax-rate__star--filled");
+    expect(stars[3]).toHaveClass("ax-rate__star--filled");
+    expect(screen.getByText("4.0 / 5")).toBeInTheDocument();
+    fireEvent.mouseLeave(stars[0].parentElement!);
+    expect(stars[3]).not.toHaveClass("ax-rate__star--filled");
+    expect(screen.getByText("2.0 / 5")).toBeInTheDocument();
   });
 
   it("左右键调整", async () => {
