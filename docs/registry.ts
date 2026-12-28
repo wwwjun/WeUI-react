@@ -3,14 +3,19 @@ import type { CategoryMeta, ComponentMeta } from "./types";
 /** 组件按类别分组，菜单与总览页共用；id 是路由 slug */
 export const categories: CategoryMeta[] = [
   {
-    id: "basic",
-    title: "基础",
-    components: ["icon", "button", "link", "spinner", "input", "textarea", "check", "switch", "tag", "divider", "typography"],
-  },
-  {
     id: "layout",
     title: "布局",
     components: ["space", "grid", "layout"],
+  },
+  {
+    id: "navigation",
+    title: "导航",
+    components: ["tabs", "breadcrumb", "pagination", "menu", "anchor"],
+  },
+  {
+    id: "basic",
+    title: "基础",
+    components: ["icon", "button", "link", "spinner", "input", "textarea", "check", "switch", "tag", "divider", "typography"],
   },
   {
     id: "display",
@@ -19,11 +24,6 @@ export const categories: CategoryMeta[] = [
       "avatar", "badge", "card", "alert", "empty", "kbd", "list", "accordion",
       "steps", "progress", "skeleton", "statistic", "timeline", "descriptions", "result",
     ],
-  },
-  {
-    id: "navigation",
-    title: "导航",
-    components: ["tabs", "breadcrumb", "pagination", "menu", "anchor"],
   },
   {
     id: "overlay",
