@@ -1,6 +1,7 @@
 import {
   cloneElement,
   isValidElement,
+  useEffect,
   useId,
   useRef,
   useState,
@@ -28,16 +29,41 @@ export function Tooltip(props: TooltipProps) {
   const [open, setOpen] = useState(false);
   const id = useId();
   const triggerRef = useRef<HTMLElement | null>(null);
+  /** 延迟隐藏计时器：从触发器移向提示框的间隙内不闪关 */
+  const hideTimer = useRef<number | null>(null);
 
-  const show = () => setOpen(true);
-  const hide = () => setOpen(false);
+  const clearHideTimer = () => {
+    if (hideTimer.current !== null) {
+      window.clearTimeout(hideTimer.current);
+      hideTimer.current = null;
+    }
+  };
+
+  const show = () => {
+    clearHideTimer();
+    setOpen(true);
+  };
+
+  /** 移出后延迟收起：移入提示框时 onMouseEnter 会取消 */
+  const scheduleHide = () => {
+    clearHideTimer();
+    hideTimer.current = window.setTimeout(() => {
+      hideTimer.current = null;
+      setOpen(false);
+    }, 120);
+  };
+
+  useEffect(() => clearHideTimer, []);
 
   const eventProps = {
     ref: triggerRef,
     onMouseEnter: show,
-    onMouseLeave: hide,
+    onMouseLeave: scheduleHide,
     onFocus: show,
-    onBlur: hide,
+    onBlur: () => {
+      clearHideTimer();
+      setOpen(false);
+    },
     "aria-describedby": id,
   };
 
@@ -63,11 +89,16 @@ export function Tooltip(props: TooltipProps) {
         anchorRef={triggerRef}
         placement={placement}
         layer="tooltip"
-        onClose={hide}
+        onClose={() => {
+          clearHideTimer();
+          setOpen(false);
+        }}
         returnFocus={false}
         id={id}
         role="tooltip"
         className={cx("ax-tooltip", className)}
+        onMouseEnter={clearHideTimer}
+        onMouseLeave={scheduleHide}
       >
         <span className="ax-tooltip__content">{title}</span>
       </Floating>
