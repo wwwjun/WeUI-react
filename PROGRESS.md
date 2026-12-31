@@ -169,3 +169,47 @@
 - playground 新增 AffixSection（三条 Banner 变体 + BackTop + FloatButtonGroup 悬浮演示）。
 - 测试教训复现：aria-hidden 元素 role 查询一律排除，BackTop 隐藏态断言用 DOM 查询。
 - 基线：verify 0 errors、typecheck 0 错误、**65 文件 / 396 用例全过**、build + 入口自检通过。**规范 58 类组件契约至此全部覆盖**（68 个导出）。改动仍未提交 git。
+
+### 组件按需引入（2026-12-31，已完成）
+
+**结论**：可行，且不改任何组件源码、不破坏原有「根入口 + 全量 style.css」用法；JS 与 CSS 都支持按需。
+
+- **构建改造（`vite.config.ts`）**：库构建从「单文件打包」改为 `preserveModules`（保留 `src/` 模块结构，输出 `dist/index.js` + `dist/components/**/*.js` + `dist/utils.js` / `dist/theme.js` / `dist/vite.js`）；`treeshake: false` 让每个模块完整保留、把摇树交给使用方打包器；`preserveEntrySignatures: "strict"` 必须加——否则 Rolldown 会把入口 barrel 的 re-export 当成未使用导出整个摇空。全量 `style.css` 与 `themes/song-aesthetic.css` 仍作为独立入口产出（`cssMinify: true`，体积与改造前一致）。
+- **组件子路径（`scripts/build-entries.mjs`，构建时生成，不改源码）**：解析 `src/index.ts` 的组件导出，为 76 个导出组件生成 `dist/<Name>/index.js`（只 re-export 该组件到保留模块）、`index.d.ts`（`export * from` 该模块，带出组件与 Props 类型）、`style.css`（`base.css` + 源码相对 import 图上的 CSS 闭包，按 `style.css` 登记顺序排列，lightningcss 压缩）。CSS 依赖闭包自动带上 Spinner / Field / Icon / _floating 等；目录唯一 CSS 自动归属，DatePicker 目录两份 CSS 在脚本 `special` 表显式映射。
+- **exports 映射**：新增 `./vite`（插件）、`./*`（→ `dist/*/index.js`，带 types）、`./*/style.css`（→ `dist/*/style.css`）；原有 `.`、`./style.css`、`./themes/*`、`./package.json` 不变。Node 精确键优先于通配键，`@weui-skill/react/Button`、`@weui-skill/react/Button/style.css`、`@weui-skill/react/vite` 解析均已实测。
+- **Vite 自动按需插件（`src/vite.ts` → `dist/vite.js`）**：`weuiReactStyles()` 的 `transform` 扫描源码里的根入口具名 import/export 与逐组件子路径 import，通过 `this.resolve` 判断是否是组件样式后注入 `import "@weui-skill/react/<Name>/style.css"`；跳过 `import type`、内联 `type` 说明符、别名取原名、非组件导出（applyTheme 等）不注入。不注入主题（主题风格可选，需入口引入一次）。`src/vite.test.ts` 3 个单测覆盖。
+- **设计取舍**：走「JS 不 import CSS + 独立样式子路径 / 插件注入」，而不是「组件 JS 里 import CSS」。后者虽能零配置，但纯 Node/SSR 直接导入会因 CSS 加载报错，且与全量 style.css 并用会重复样式；现在 `node -e "import('@weui-skill/react/Button')"` 可正常加载，使用方便。
+- **实测（独立 Vite 消费者工程，react-dom 基线 217.58 kB / 68.04 kB gzip）**：
+  - 根入口具名导入 Button：JS 219.16 kB（较改造前单文件产物 225.30 kB 小，模块保留后 tree-shaking 更彻底）。
+  - 插件自动按需 / 子路径按需 Button：CSS 11.32 kB（3.18 gzip，含主题 6.1 kB + base + button + spinner），全量 style.css 为 114.15 kB（15.63 gzip）。
+  - 子路径按需 Button + Table：CSS 19.42 kB（4.53 gzip），JS 236.83 kB；产物中不含未用到组件的类名与代码。
+  - 旧写法（根入口 + style.css）产物与改造前一致（CSS 114.15 kB，JS 因 tree-shaking 更优 219.16 kB），完全向后兼容。
+  - TypeScript（moduleResolution bundler）子路径类型解析、Node 原生 ESM 直接 import 子路径模块（无 CSS 加载错误）均通过。
+- **改动文件**：`vite.config.ts`、`package.json`（exports / build 脚本 / lightningcss devDependency）、新增 `scripts/build-entries.mjs`、`src/vite.ts`、`src/vite.test.ts`、`README.md`、`docs/pages/QuickStart.tsx`。
+- **验证**：verify 0 errors / 0 warnings；typecheck 0 错误；全量单测 460 通过（含新增 3 个插件用例）；`npm run build` 通过（入口自检通过）。
+- **注意**：根 `package.json` 的 `sideEffects` 仍只需 `["*.css"]`（组件 JS 纯 ESM）；新增导出组件时无需额外操作（脚本自动生成），但组件目录若有多个 CSS 需在 `build-entries.mjs` 的 `special` 表登记；`lightningcss` 已显式加入 devDependencies（之前仅由 vite 传递依赖）。
+
+### 按需引入健壮性优化（2026-12-31）
+
+- **插件语句级解析（`src/vite.ts`）**：不再用逐条正则，而是按「from 关键字向前找最近的 import/export 关键字」取整条子句——跨行具名引入、别名、再导出都能识别；`import type` / `export type` 与纯 type 说明符（含子路径 `import type { ButtonProps } from "@weui-skill/react/Button"`）不再误注入样式（旧实现子路径 type-only 会注入）。
+- **CSS 闭包扫描（`scripts/build-entries.mjs`）**：`collectCss` 从逐行正则改为语句级扫描——跨行 `import { … } from "./X"` 不再漏依赖（源码里现有 7 处跨行相对 import 之前纯属目标无 CSS 才没出事）；跳过纯 type 依赖；直接 `import "./x.css"` 也计入闭包。重建后 76 个组件 `style.css` 哈希与改前逐字节一致。
+- **入口自检强化（`scripts/check-exports.mjs`）**：新增按需入口自检——逐个导出组件校验 `dist/<Name>/{index.js,index.d.ts,style.css}` 存在非空，并校验 `index.js`/`index.d.ts` 引用的保留模块真实存在（`./*` 通配只查目录非空，发现不了个别组件入口缺失）。负向验证：临时删 `dist/Button/style.css` → 自检 exit 1。
+- **验证**：`src/vite.test.ts` 4 例（新增跨行/再导出/纯 type 用例）；全量 67 文件 / 461 用例通过；verify 0/0；typecheck 0 错；build + 入口自检通过；消费端实测纯类型子路径引入 CSS 仅主题 6.19 kB（不再含 ax-button）。
+- 顺手清理工作区根目录遗留的 `.vite` 缓存目录。
+
+### 按需插件 sourcemap 行号偏移修复（2026-12-31）
+
+- `src/vite.ts` 注入样式 import 原返回 `map: null`，Vite 不知道代码行数变了，报错行号整体偏移且映射丢失。
+- 改为 `prependLines` 生成**逐列 identity sourcemap**：注入的 N 行无映射，原文每个字符 (行, 列) 映射到生成结果偏移 N 行的同列（不能只标行首——上游 esbuild/Svelte 的映射常不在列 0，只标行首会让上游映射在合并时整段被丢）。上游 map 仍交由 Vite 合并。
+- 实测（dev server `transformRequest` + trace-mapping 解码）：`_jsxDEV(Button` 生成行 7 正确反查到原文第 4 行第 52 列。单测增到 5 例（含逐列映射解码校验、1 行/2 行注入偏移变化）。全量 67 文件 / 462 用例通过，verify 0/0、typecheck 0 错、build + 入口自检通过。
+
+### 映射保留回归校验（2026-12-31）
+
+- `src/vite.test.ts` 新增「经真实 Vite 管线合并后不丢上游映射」用例：用 `createServer` 启动真实 Vite dev 管线，前置假编译器插件产出**只在高列有映射**的 map（`AAAA;OACO`），断言合并后生成代码里 `render(Button)` 的 `Button` 列仍映射回原文件第 2 行第 8 列（0 基 line 1 col 7）。插件若退化为行首映射，该用例失败（已负向验证）。
+- 该用例文件改用 `// @vitest-environment node`（插件是构建期 Node 代码；也避免 Svelte 仓 jsdom 下 `setTimeout().unref` 报错）。测试数 67 文件 / 463 用例；typecheck 0 错。
+
+### 依赖组件样式遗漏审计（2026-12-31）
+
+- 审计全部 63 个组件目录的跨目录依赖（语句级 import/export 扫描，跳过 type-only）与 76 个导出组件 `dist/<Name>/style.css` 的实际内容：**34 个组件依赖其他组件**（Icon 26 处、_floating 多处、Button/Field/Spinner/Modal/Dropdown/Input/Tree/Calendar/Skeleton 等），用「跨全部组件 CSS 唯一的类名标记」逐个核对，**0 缺失**（base、按需 _floating、闭包内每个目录、自身 css 均命中；DatePicker 目录两份 css 按导出组件分别核对）。
+- 真实消费者构建复核：用 vite + `weuiReactStyles()` 插件从根入口 `import { X } from "@weui-skill/react"` 逐个构建 34 个有依赖组件，产物 CSS 依赖样式全部齐全（34/34）；dist JS 相对导入 0 悬空；类名交叉使用检查（直接写其他组件类名而不 import）无发现。
+- **回归加固**：`scripts/check-exports.mjs` 新增「按需样式依赖闭包」自检——逐导出组件按源码重算依赖闭包，校验 `dist/<Name>/style.css` 含闭包内全部组件样式标记 + `_floating`（按需）+ base；负向验证：临时抹掉 `dist/Image/style.css` 的 Spinner 样式 → 自检 exit 1 并报 `缺少依赖样式：Spinner/spinner.css`，恢复后通过。`npm run build` 全流程通过（76 个按需入口，依赖闭包完整）。

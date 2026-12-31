@@ -18,6 +18,15 @@
     },
     "./style.css": "./dist/style.css",
     "./themes/*": "./dist/themes/*",
+    "./vite": {
+      "types": "./dist/vite.d.ts",
+      "import": "./dist/vite.js"
+    },
+    "./*": {
+      "types": "./dist/*/index.d.ts",
+      "import": "./dist/*/index.js"
+    },
+    "./*/style.css": "./dist/*/style.css",
     "./package.json": "./package.json"
   },
   "files": [
@@ -34,7 +43,7 @@
     "dev": "vite",
     "docs": "vite --config docs/vite.config.ts",
     "docs:build": "vite build --config docs/vite.config.ts",
-    "build": "vite build && tsc -p tsconfig.build.json && node scripts/check-exports.mjs",
+    "build": "vite build && tsc -p tsconfig.build.json && node scripts/build-entries.mjs && node scripts/check-exports.mjs",
     "test": "vitest run",
     "test:watch": "vitest",
     "typecheck": "tsc --noEmit",
@@ -56,6 +65,7 @@
     "@types/react-dom": "^19.2.0",
     "@vitejs/plugin-react": "^6.4.0",
     "jsdom": "^31.3.0",
+    "lightningcss": "^1.33.0",
     "react": "^19.3.1",
     "react-dom": "^19.3.1",
     "typescript": "^5.9.3",

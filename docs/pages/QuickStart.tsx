@@ -24,6 +24,29 @@ import "@weui-skill/react/themes/song-aesthetic.css";
 
 <Button variant="primary" size="md">保存</Button>;`} />
 
+      <h2>按需引入</h2>
+      <p>
+        组件产物保留 ES 模块结构，具名导入可被 Vite / webpack tree-shaking；按需的关键在样式。
+        除上面的全量 <code>style.css</code> 外，还有两种按需方式（任选其一，主题仍需引入一次）：
+      </p>
+      <p>
+        <strong>Vite 自动按需</strong>：配置 <code>@weui-skill/react/vite</code> 插件，导入哪些组件就只带哪些组件的样式：
+      </p>
+      <CodeBlock code={`// vite.config.ts
+import { weuiReactStyles } from "@weui-skill/react/vite";
+
+export default defineConfig({ plugins: [react(), weuiReactStyles()] });
+
+// 业务代码只需：
+import { Button } from "@weui-skill/react";
+import "@weui-skill/react/themes/song-aesthetic.css";`} />
+      <p>
+        <strong>逐组件子路径（任意打包器）</strong>：子路径名与导出组件名一致，组件样式已包含 base 与依赖组件样式：
+      </p>
+      <CodeBlock code={`import { Button } from "@weui-skill/react/Button";
+import "@weui-skill/react/Button/style.css";
+import "@weui-skill/react/themes/song-aesthetic.css";`} />
+
       <h2>深浅模式切换</h2>
       <p>
         深浅切换只需在 <code>&lt;html&gt;</code> 上改 <code>data-theme</code>，只换 token 值，不改布局、间距、字号与结构：

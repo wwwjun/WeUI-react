@@ -39,6 +39,36 @@ applyTheme("dark"); // 只换 token 值，不改布局、间距、字号与结�
 <script dangerouslySetInnerHTML={{ __html: themeInitScript() }} />
 ```
 
+## 按需引入
+
+构建产物保留 ES 模块结构（`dist/components/<Dir>/<File>.js`），**具名导入本身可被 Vite / webpack tree-shaking**；按需的关键在样式（`style.css` 是全量样式）。三种方式任选其一：
+
+**1. Vite 项目自动按需（推荐）**：加一个插件，导入哪些组件就只带哪些组件的 JS 与样式，不用手写样式引入（主题仍需引入一次）：
+
+```ts
+// vite.config.ts
+import { weuiReactStyles } from "@weui-skill/react/vite";
+
+export default defineConfig({ plugins: [react(), weuiReactStyles()] });
+```
+
+```tsx
+import { Button } from "@weui-skill/react";
+import "@weui-skill/react/themes/song-aesthetic.css";
+```
+
+**2. 逐组件子路径（任意打包器，显式声明）**：每个导出组件都有与组件同名的子路径；样式文件已包含 `base.css` 与它的依赖闭包（如 Button 带 Spinner、Input 带 Field）：
+
+```tsx
+import { Button } from "@weui-skill/react/Button";
+import "@weui-skill/react/Button/style.css";
+import "@weui-skill/react/themes/song-aesthetic.css";
+```
+
+**3. 全量样式（原有方式，保持兼容）**：`import "@weui-skill/react/style.css"` 一次引入全部组件样式，JS 仍可 tree-shaking。
+
+说明：组件 JS 不 import CSS，纯 Node / SSR 环境直接导入组件不会因样式加载失败；主题文件（`@weui-skill/react/themes/*.css`）是全局 token，不随组件拆分，始终在应用入口引入一次。
+
 ## 已实现组件
 
 - 基础：Button、Link、Spinner、Input、Textarea、Checkbox（含 CheckGroup）、Radio、Switch、Tag、Divider、Icon
@@ -57,6 +87,7 @@ applyTheme("dark"); // 只换 token 值，不改布局、间距、字号与结�
 - **每个组件一个目录**：`src/components/<Name>/` 下放组件实现、样式和测试。
 - **命名沿用规范包 `references/implementation.md`**：`ax-` 前缀 + BEM 类名、`is-*` 状态类、`size` / `variant` 属性、`onXxx` 回调。有一处不同：颜色语义没有单独拆成 `tone`，而是直接使用规范里的变体名（如 Button 的 `primary | secondary | ghost | danger`），因为宋代美学规范没有定义 warning / success 语义的控件。
 - **构建后自检入口**：`npm run build` 会核对包的入口与导出映射都指向实际存在的文件，否则构建失败。
+- **按需入口由脚本生成，不手写**：`scripts/build-entries.mjs` 在构建时按 `src/index.ts` 的组件导出生成 `dist/<Name>/{index.js,index.d.ts,style.css}`；样式闭包通过扫描源码相对 import 递归得到，新增组件只需照常登记 `src/index.ts` 与 `src/styles/style.css`。每个目录只应有一个 `.css`（多 CSS 的目录如 `DatePicker/` 在脚本的 `special` 表里显式指定）。
 
 ## 开发
 
