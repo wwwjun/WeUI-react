@@ -64,4 +64,24 @@ describe("TimePicker", () => {
     render(<TimePicker disabled />);
     expect(screen.getByRole("combobox")).toBeDisabled();
   });
+
+  it("受控只回调：父级不回写时输入框保持受控值", async () => {
+    const onChange = vi.fn();
+    render(<TimePicker value="08:30" onChange={onChange} />);
+    const input = screen.getByRole("combobox");
+    await userEvent.type(input, "{backspace}{backspace}{backspace}{backspace}{backspace}9:5{Enter}");
+    expect(onChange).toHaveBeenCalledWith("09:05", "08:30");
+    // 受控：props.value 未变，React 将输入框拉回受控值
+    expect(input).toHaveValue("08:30");
+  });
+
+  it("受控外部改值：输入框与面板高亮列同步", async () => {
+    const { rerender } = render(<TimePicker value="08:30" />);
+    const input = screen.getByRole("combobox");
+    rerender(<TimePicker value="09:15" />);
+    expect(input).toHaveValue("09:15");
+    await userEvent.click(input);
+    expect(within(hourList()).getByRole("option", { name: "09" })).toHaveAttribute("aria-selected", "true");
+    expect(within(minuteList()).getByRole("option", { name: "15" })).toHaveAttribute("aria-selected", "true");
+  });
 });

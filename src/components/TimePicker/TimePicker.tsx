@@ -41,6 +41,22 @@ export function TimePicker(props: TimePickerProps) {
   const draftRef = useRef(draft);
   draftRef.current = draft;
   const inputRef = useRef<HTMLInputElement | null>(null);
+  // 最近一次 commit 的值：区分「内部 commit」（value 随之变化，草稿已同步）与
+  // 「受控父级未采纳提交」（value 未变，草稿需拉回受控值）
+  const committedRef = useRef<string | null>(null);
+
+  // render 阶段派生草稿（React 官方 derived state 模式）：
+  // a) value 变化（受控父级回写 / 非受控内部 commit）→ 草稿跟随；
+  // b) 受控且 commit 后 value 未变（父级未采纳）→ 拉回受控值，保证显示与受控语义一致
+  const [prevValue, setPrevValue] = useState(value);
+  if (value !== prevValue) {
+    setPrevValue(value);
+    committedRef.current = null;
+    setDraft(value);
+  } else if (valueProp !== undefined && committedRef.current !== null && draft !== value) {
+    committedRef.current = null;
+    setDraft(value);
+  }
 
   const { hours, minutes } = buildTimeColumns(minuteStep);
   const { hour, minute } = timeParts(value);
@@ -54,6 +70,7 @@ export function TimePicker(props: TimePickerProps) {
   }, [open, value]);
 
   const commit = (next: string) => {
+    committedRef.current = next;
     setValue(next);
     setDraft(next);
   };
