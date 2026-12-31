@@ -53,7 +53,7 @@
   text-align: left;
   cursor: pointer;
   /* 状态切换平滑过渡，不跳变 */
-  transition: background-color 120ms ease, color 120ms ease, border-color 120ms ease;
+  transition: background-color var(--menu-motion) ease, color var(--menu-motion) ease, border-color var(--menu-motion) ease;
 }
 
 .ax-menu--compact .ax-menu__item,

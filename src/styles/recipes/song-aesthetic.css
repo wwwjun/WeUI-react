@@ -234,4 +234,18 @@
 
   /* FloatButton：位于 BackTop 上方 56 */
   --floatbutton-gap: 56px;
+
+  /* Menu：悬停/选中状态切换的过渡时长（快于 --motion-fast 的细节过渡） */
+  --menu-motion: 120ms;
+
+  /* Switch：原生 checkbox 视觉隐藏的 1px 占位尺寸 */
+  --switch-hidden: 1px;
+
+  /* Table：排序指示图标与表头文字同高 */
+  --table-arrow: 14px;
+
+  /* Descriptions / Grid：组件以行内样式覆盖的默认值（未覆盖时 1 列 / 继承行间距） */
+  --desc-cols: 1;
+  --desc-span: 1;
+  --row-gutter-y: var(--row-gutter);
 }

@@ -101,8 +101,8 @@
 
 /* 排序指示图标 14px，与表头文字同高 */
 .ax-table__arrows .ax-icon {
-  width: 14px;
-  height: 14px;
+  width: var(--table-arrow);
+  height: var(--table-arrow);
 }
 
 .ax-table__arrows--on {

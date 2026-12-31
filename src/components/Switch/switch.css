@@ -16,8 +16,8 @@
 /* 原生 checkbox：视觉隐藏但保留焦点、空格切换与 label 关联 */
 .ax-switch__input {
   position: absolute;
-  width: 1px;
-  height: 1px;
+  width: var(--switch-hidden);
+  height: var(--switch-hidden);
   margin: 0;
   opacity: 0;
 }

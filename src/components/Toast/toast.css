@@ -69,8 +69,8 @@
 }
 
 .ax-toast__close:focus-visible {
-  outline: var(--focus-ring);
-  outline-offset: 2px;
+  outline: var(--focus-ring-width) solid var(--color-focus-ring);
+  outline-offset: var(--focus-ring-offset);
 }
 
 /* 进入只做透明度，不做位移 */
