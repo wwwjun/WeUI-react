@@ -3,6 +3,7 @@ import { cx } from "../../utils";
 import { Icon } from "../Icon/Icon";
 import { Floating } from "../_floating";
 import { useControllableState } from "../_hooks";
+import { buildTimeColumns, normalizeTime, timeParts } from "@weui-skill/core";
 
 export interface TimePickerProps {
   /** 「HH:mm」格式；缺省为非受控 */
@@ -16,18 +17,6 @@ export interface TimePickerProps {
   placeholder?: string;
   id?: string;
   className?: string;
-}
-
-const pad2 = (n: number) => String(n).padStart(2, "0");
-
-/** 校验并规范化「HH:mm」；非法返回 null */
-function normalize(text: string): string | null {
-  const m = /^(\d{1,2}):(\d{1,2})$/.exec(text.trim());
-  if (!m) return null;
-  const h = Number(m[1]);
-  const s = Number(m[2]);
-  if (h > 23 || s > 59) return null;
-  return `${pad2(h)}:${pad2(s)}`;
 }
 
 /**
@@ -53,10 +42,8 @@ export function TimePicker(props: TimePickerProps) {
   draftRef.current = draft;
   const inputRef = useRef<HTMLInputElement | null>(null);
 
-  const hours = Array.from({ length: 24 }, (_, i) => pad2(i));
-  const minutes = Array.from({ length: Math.ceil(60 / minuteStep) }, (_, i) => pad2((i * minuteStep) % 60));
-
-  const [hour = "00", minute = "00"] = value.split(":");
+  const { hours, minutes } = buildTimeColumns(minuteStep);
+  const { hour, minute } = timeParts(value);
 
   // 面板打开时把选中项滚到可视区（jsdom 无 scrollIntoView，跳过）
   const panelRef = useRef<HTMLDivElement | null>(null);
@@ -72,7 +59,7 @@ export function TimePicker(props: TimePickerProps) {
   };
 
   const commitDraft = () => {
-    const parsed = normalize(draftRef.current);
+    const parsed = normalizeTime(draftRef.current);
     if (parsed) commit(parsed);
   };
 

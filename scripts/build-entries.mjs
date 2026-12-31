@@ -1,53 +1,40 @@
 #!/usr/bin/env node
 /**
- * 组件按需入口生成：在 dist/ 下为每个导出组件生成独立子路径
+ * 组件按需入口生成（React 适配层）：在 dist/ 下为每个导出组件生成独立子路径
  *   dist/<Name>/index.js    —— 只 re-export 该组件（指向保留模块的 dist/components/...）
  *   dist/<Name>/index.d.ts  —— 对应的类型入口
  *   dist/<Name>/style.css   —— 该组件样式闭包（base.css + 共享样式 + 依赖组件样式），按 style.css 登记顺序排列
  *
+ * 公共原语（index.ts 解析 / 相对 import 扫描 / 模块解析 / style.css 顺序表）
+ * 单一来源在 WeUI-skill/scripts/shared/entry-common.mjs；本文件只保留 React 的输出形态：
+ * 构建期 dist 产物 + lightningcss minify + 单文件 CSS 聚合。
  * 依赖来源是 src/index.ts 的组件导出；CSS 闭包通过扫描源码的相对 import 递归得到。
  */
 import { existsSync, mkdirSync, readFileSync, readdirSync, rmSync, writeFileSync } from "node:fs";
-import { dirname, join, relative, resolve } from "node:path";
-import { fileURLToPath } from "node:url";
+import { dirname, join, relative } from "node:path";
 import { transform } from "lightningcss";
+import {
+  pkgRootOf,
+  parseIndexExports,
+  resolveModule,
+  scanRelativeSpecifiers,
+  styleOrderFromStyleCss,
+} from "../../WeUI-skill/scripts/shared/entry-common.mjs";
 
-const pkgDir = join(dirname(fileURLToPath(import.meta.url)), "..");
+const pkgDir = pkgRootOf(import.meta.url);
 const srcDir = join(pkgDir, "src");
 const distDir = join(pkgDir, "dist");
 
-const entrySource = readFileSync(join(srcDir, "index.ts"), "utf8");
-const exportRe = /^export \{([^}]+)\} from "(\.\/[^"]+)";/gm;
-
-/** 组件导出：{ name, moduleAbs }；非组件（theme 等）跳过 */
+/** 组件导出：{ name, moduleAbs }；type re-export 与非组件模块（theme 等）跳过 */
 const components = [];
-for (const m of entrySource.matchAll(exportRe)) {
-  const names = m[1].split(",").map((s) => s.trim()).filter(Boolean);
-  const mod = m[2];
-  if (!mod.startsWith("./components/")) continue;
-  const abs = resolveModule(join(srcDir, mod));
-  for (const name of names) components.push({ name, moduleAbs: abs });
-}
-
-/** 解析相对模块路径到实际源码文件（.ts/.tsx） */
-function resolveModule(base) {
-  for (const ext of ["", ".tsx", ".ts", ".js", ".jsx"]) {
-    const p = base + ext;
-    if (existsSync(p)) return p;
-  }
-  throw new Error(`找不到模块：${base}`);
+for (const e of parseIndexExports(readFileSync(join(srcDir, "index.ts"), "utf8"))) {
+  if (e.typeOnly || !e.module.startsWith("components/")) continue;
+  const abs = resolveModule(join(srcDir, "./" + e.module));
+  for (const n of e.names) components.push({ name: n.exported, moduleAbs: abs });
 }
 
 /** style.css 的 @import 顺序即组件样式的规范顺序 */
-const styleOrder = new Map();
-{
-  const styleCss = readFileSync(join(srcDir, "styles/style.css"), "utf8");
-  let index = 0;
-  for (const m of styleCss.matchAll(/@import\s+"([^"]+)"/g)) {
-    const cssAbs = resolve(dirname(join(srcDir, "styles/style.css")), m[1]);
-    styleOrder.set(cssAbs, index++);
-  }
-}
+const styleOrder = styleOrderFromStyleCss(join(srcDir, "styles/style.css"));
 
 /** 模块 → 它负责的 CSS 文件（同目录唯一 CSS 归该目录组件；DatePicker 目录两份 CSS 显式指定；_floating 同名） */
 function cssOwnedBy(file) {
@@ -68,20 +55,9 @@ function cssOwnedBy(file) {
   return [join(dirAbs, special)];
 }
 
-/** 具名列表是否全是 type 说明符（`{ type A, type B }` → 纯类型依赖） */
-function isTypeOnlyClause(clause) {
-  const braces = /\{([\s\S]*)\}\s*$/.exec(clause);
-  if (!braces) return false;
-  return braces[1].split(",").every((raw) => {
-    const part = raw.trim();
-    return !part || /^type\s/.test(part);
-  });
-}
-
 /**
  * 从入口模块出发，收集相对 import 图上的全部 CSS。
- * 按「语句」而不是按行扫描：跨行 import / export 也能识别；`import type` 与纯 type 说明符跳过；
- * 直接 `import "./x.css"` 的样式文件也计入闭包。
+ * `import type` 与纯 type 说明符跳过；直接 `import "./x.css"` 的样式文件也计入闭包。
  */
 function collectCss(entryFile) {
   const visited = new Set();
@@ -94,15 +70,8 @@ function collectCss(entryFile) {
       return;
     }
     const code = readFileSync(file, "utf8");
-    for (const m of code.matchAll(/\b(?:import|export)\s+([^;"']*?)\s+from\s+["'](\.[^"']+)["']/g)) {
-      const clause = m[1].trim();
-      if (/^type\b/.test(clause)) continue; // import type / export type
-      if (/[()=]/.test(clause)) continue; // 不是合法的 import/export 子句（防止跨语句误匹配）
-      if (isTypeOnlyClause(clause)) continue;
-      visit(resolveModule(resolve(dirname(file), m[2])));
-    }
-    for (const m of code.matchAll(/\bimport\s+["'](\.[^"']+)["']/g)) {
-      visit(resolveModule(resolve(dirname(file), m[1])));
+    for (const { spec, sideEffect } of scanRelativeSpecifiers(code)) {
+      visit(sideEffect ? join(dirname(file), spec) : resolveModule(join(dirname(file), spec)));
     }
     for (const c of cssOwnedBy(file)) css.add(c);
   };

@@ -1,2 +1,5 @@
-/** 控件三档：sm 32 / md 40 / lg 48，按钮、输入、下拉共用 */
-export type ControlSize = "sm" | "md" | "lg";
+/**
+ * 实现已收敛到 @weui-skill/core（三库共用唯一实现）。
+ * 本文件仅保留 re-export，保持既有内部导入与公开导出不变。
+ */
+export type { ControlSize } from "@weui-skill/core";

@@ -2,6 +2,15 @@ import { useState, type KeyboardEvent, type ReactNode } from "react";
 import { cx } from "../../utils";
 import { Dropdown } from "../Dropdown/Dropdown";
 import { Icon } from "../Icon/Icon";
+import {
+  buildPages,
+  clampPage,
+  ellipsisInfo,
+  pageCount,
+  pageRange,
+  type EllipsisInfo,
+  type PageToken,
+} from "@weui-skill/core";
 
 export interface PaginationProps {
   total: number;
@@ -27,24 +36,6 @@ export interface PaginationProps {
   /** 省略号点击步长（向前 / 向后翻），0 表示不可点，默认 5 */
   ellipsisStep?: number;
   className?: string;
-}
-
-type PageToken = number | "ellipsis";
-
-function buildPages(current: number, count: number, foldAfter: number): PageToken[] {
-  const range = (from: number, to: number) => Array.from({ length: to - from + 1 }, (_, i) => from + i);
-  if (count <= foldAfter) return range(1, count);
-  // 折叠：首尾常显，当前页与左右各两页常显，间隙用「…」
-  const keep = new Set([1, count, current - 2, current - 1, current, current + 1, current + 2]);
-  const sorted = [...keep].filter((p) => p >= 1 && p <= count).sort((a, b) => a - b);
-  const out: PageToken[] = [];
-  let prev = 0;
-  for (const p of sorted) {
-    if (p - prev > 1) out.push("ellipsis");
-    out.push(p);
-    prev = p;
-  }
-  return out;
 }
 
 const DEFAULT_PAGE_SIZE_OPTIONS = [10, 20, 50];
@@ -76,11 +67,11 @@ export function Pagination({
   const [jumpDraft, setJumpDraft] = useState("");
 
   const size = pageSize ?? innerSize;
-  const page = Math.min(Math.max(1, current ?? innerPage), Math.max(1, Math.ceil(total / size)));
-  const count = Math.max(1, Math.ceil(total / size));
+  const count = pageCount(total, size);
+  const page = clampPage(current ?? innerPage, count);
 
   const go = (next: number, nextSize = size) => {
-    const clamped = Math.min(Math.max(1, next), Math.max(1, Math.ceil(total / nextSize)));
+    const clamped = clampPage(next, pageCount(total, nextSize));
     if (current === undefined) setInnerPage(clamped);
     onChange?.(clamped, nextSize);
   };
@@ -101,42 +92,38 @@ export function Pagination({
 
   if (hideOnSinglePage && count <= 1) return null;
 
-  /** 省略号：区分左（向前）/ 右（向后） */
-  const renderEllipsis = (side: "left" | "right", key: string) => {
-    const step = ellipsisStep;
-    const target = side === "left" ? Math.max(1, page - step) : Math.min(count, page + step);
-    if (step <= 0 || (side === "left" && page - step < 1) || (side === "right" && page + step > count)) {
+  /** 省略号：区分左（向前）/ 右（向后），不可跳时退化为静态省略号 */
+  const renderEllipsis = (info: EllipsisInfo, key: string) => {
+    if (!info.canJump) {
       return (
         <span key={key} className="ax-pagination__ellipsis" aria-hidden="true">
           …
         </span>
       );
     }
-    const back = page - target;
-    const forward = target - page;
     return (
       <button
         key={key}
         type="button"
         className={cx("ax-pagination__ellipsis", "ax-pagination__ellipsis--jump")}
-        data-side={side}
-        title={side === "left" ? `前 ${back} 页` : `后 ${forward} 页`}
-        aria-label={side === "left" ? `向前 ${back} 页` : `向后 ${forward} 页`}
-        onClick={() => go(target)}
+        data-side={info.side}
+        title={info.title!}
+        aria-label={info.ariaLabel!}
+        onClick={() => go(info.target)}
       >
         <span className="ax-pagination__ellipsis-dots" aria-hidden="true">
           …
         </span>
         <span className="ax-pagination__ellipsis-arrow" aria-hidden="true">
-          {side === "left" ? "«" : "»"}
+          {info.side === "left" ? "«" : "»"}
         </span>
       </button>
     );
   };
 
-  const range: [number, number] = [Math.min(total, (page - 1) * size + 1), Math.min(total, page * size)];
+  const range = pageRange(total, page, size);
   const totalNode = showTotal ? showTotal(total, range) : `共 ${total} 条`;
-  const tokens = buildPages(page, count, foldAfter);
+  const tokens: PageToken[] = buildPages(page, count, foldAfter);
 
   return (
     <nav aria-label="分页" className={cx("ax-pagination", className)}>
@@ -155,14 +142,7 @@ export function Pagination({
 
       {tokens.map((token, index) => {
         if (token === "ellipsis") {
-          // 方向按间隙中点与当前页比较：间隙页全在当前页之前 → 左（向前翻），之后 → 右
-          const prev = tokens[index - 1];
-          const next = tokens[index + 1];
-          const side =
-            typeof prev === "number" && typeof next === "number" && (prev + next) / 2 > page
-              ? "right"
-              : "left";
-          return renderEllipsis(side, `e${index}`);
+          return renderEllipsis(ellipsisInfo(tokens, index, page, count, ellipsisStep), `e${index}`);
         }
         return (
           <button

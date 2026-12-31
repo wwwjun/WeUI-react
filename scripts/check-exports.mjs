@@ -1,55 +1,39 @@
 #!/usr/bin/env node
 /**
- * 构建后自检：package.json 的入口字段（main / module / types）与 exports 映射
+ * 构建后自检（薄壳）：package.json 的入口字段（main / module / types）与 exports 映射
  * 必须都能在 dist/ 里找到实际文件。
  *
  * 测试、类型检查与规范校验都不会加载构建产物，入口指向不存在的文件只有使用方
  * 真正 import 时才会暴露，所以在构建的最后一步补上这道检查。
+ *
+ * 通用段（main/module/types + exports 逐项 resolves）单一来源在
+ * @weui-skill/scripts shared/export-common.mjs；本库专属自检：
+ *   1) 按需入口 dist/<Name>/{index.js,index.d.ts,style.css} 存在且非空，
+ *      入口引用的保留模块（dist/components/...）真实存在
+ *      —— package.json 的 "./*" 是通配，通用检查发现不了个别组件入口缺失；
+ *   2) 按需样式依赖闭包：dist/<Name>/style.css 必须包含依赖闭包内每个组件目录的
+ *      样式（以及按需 _floating.css 与 base.css），防止 build-entries.mjs 扫描遗漏。
  */
 import { existsSync, readdirSync, readFileSync, statSync } from "node:fs";
 import { dirname, join, resolve } from "node:path";
 import { fileURLToPath } from "node:url";
+import {
+  collectMissingTargets,
+  readPackageJson,
+  reportMissing,
+} from "../../WeUI-skill/scripts/shared/export-common.mjs";
+import { parseIndexExports, scanRelativeSpecifiers } from "../../WeUI-skill/scripts/shared/entry-common.mjs";
 
 const pkgDir = join(dirname(fileURLToPath(import.meta.url)), "..");
-const pkg = JSON.parse(readFileSync(join(pkgDir, "package.json"), "utf8"));
+const pkg = readPackageJson(pkgDir);
 
-/** 把 exports 的值展开成目标路径列表（条件对象可能嵌套，逐层展开） */
-function targetsOf(value) {
-  if (typeof value === "string") return [value];
-  if (value && typeof value === "object") return Object.values(value).flatMap(targetsOf);
-  return [];
-}
+const missing = collectMissingTargets(pkgDir, pkg);
 
-/** 目标路径是否可用：普通目标要求文件存在；带 * 的目标要求其所在目录存在且非空 */
-function resolves(target) {
-  const star = target.indexOf("*");
-  if (star === -1) return existsSync(join(pkgDir, target));
-  const dir = join(pkgDir, target.slice(0, star));
-  return existsSync(dir) && readdirSync(dir).length > 0;
-}
-
-const missing = [];
-
-for (const field of ["main", "module", "types"]) {
-  const target = pkg[field];
-  if (typeof target === "string" && !resolves(target)) missing.push(`${field} → ${target}`);
-}
-
-for (const [key, value] of Object.entries(pkg.exports ?? {})) {
-  for (const target of targetsOf(value)) {
-    // 以 ./ 开头的才是包内路径；指向其他包的再导出不在此检查
-    if (!target.startsWith("./")) continue;
-    if (!resolves(target)) missing.push(`exports["${key}"] → ${target}`);
-  }
-}
-
-// 按需入口自检：src/index.ts 的每个组件导出都要有 dist/<Name>/{index.js,index.d.ts,style.css}，
-// 且入口文件引用的保留模块（dist/components/...）真实存在。
-// package.json 的 "./*" 是通配，只靠上面的通用检查发现不了个别组件入口缺失。
+// ---- 专属 1：按需入口 dist/<Name> 三件套 ----
 const entrySource = readFileSync(join(pkgDir, "src/index.ts"), "utf8");
-const componentNames = [...entrySource.matchAll(/^export \{([^}]+)\} from "\.\/components\/[^"]+";/gm)]
-  .flatMap((m) => m[1].split(",").map((s) => s.trim()))
-  .filter(Boolean);
+const componentNames = parseIndexExports(entrySource)
+  .filter((e) => !e.typeOnly && e.module.startsWith("components/"))
+  .flatMap((e) => e.names.map((n) => n.exported));
 for (const name of componentNames) {
   for (const file of ["index.js", "index.d.ts", "style.css"]) {
     const p = join(pkgDir, "dist", name, file);
@@ -67,15 +51,7 @@ for (const name of componentNames) {
   }
 }
 
-if (missing.length) {
-  console.error(`入口指向了不存在的文件（共 ${missing.length} 处）：`);
-  for (const item of missing) console.error(`  - ${item}`);
-  process.exit(1);
-}
-
-// 按需样式依赖闭包自检：复杂组件依赖简单组件时，dist/<Name>/style.css 必须包含依赖闭包内
-// 每个组件目录的样式（以及按需 _floating.css 与 base.css）。防止源码新增跨目录依赖后
-// build-entries.mjs 扫描遗漏，导致按需引入缺样式。
+// ---- 专属 2：按需样式依赖闭包自检 ----
 {
   const compDir = join(pkgDir, "src/components");
   const compDirs = readdirSync(compDir, { withFileTypes: true })
@@ -84,10 +60,6 @@ if (missing.length) {
   const codeFilesOf = (dir) =>
     readdirSync(join(compDir, dir)).filter((f) => /\.(tsx|ts)$/.test(f) && !/\.test\.(tsx|ts)$/.test(f));
   const cssFilesOf = (dir) => readdirSync(join(compDir, dir)).filter((f) => f.endsWith(".css")).sort();
-  const typeOnlyClause = (clause) => {
-    const braces = /\{([\s\S]*)\}\s*$/.exec(clause);
-    return braces ? braces[1].split(",").every((raw) => !raw.trim() || /^type\s/.test(raw.trim())) : false;
-  };
   const depDirsOf = (dir) => {
     if (dir === "_floating") return [];
     const deps = new Set();
@@ -97,12 +69,7 @@ if (missing.length) {
     };
     for (const f of codeFilesOf(dir)) {
       const code = readFileSync(join(compDir, dir, f), "utf8");
-      for (const m of code.matchAll(/\b(?:import|export)\s+([^;"']*?)\s+from\s+["'](\.[^"']+)["']/g)) {
-        const clause = m[1].trim();
-        if (/^type\b/.test(clause) || typeOnlyClause(clause)) continue;
-        add(m[2]);
-      }
-      for (const m of code.matchAll(/\bimport\s+["'](\.[^"']+)["']/g)) add(m[1]);
+      for (const { spec } of scanRelativeSpecifiers(code)) add(spec);
     }
     return [...deps];
   };
@@ -179,6 +146,8 @@ if (missing.length) {
     process.exit(1);
   }
 }
+
+reportMissing(missing);
 
 console.log(
   `入口自检通过：main / module / types、exports 映射、${componentNames.length} 个按需组件入口（dist/<Name>/{index.js,index.d.ts,style.css}）均指向 dist/ 内的实际文件，按需样式依赖闭包完整`,

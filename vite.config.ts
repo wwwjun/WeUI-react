@@ -29,13 +29,15 @@ export default defineConfig({
         vite: join(root, "src/vite.ts"),
         style: join(root, "src/styles/style.css"),
         "themes/song-aesthetic": join(root, "src/styles/themes/song-aesthetic.css"),
+        "themes/minimal": join(root, "src/styles/themes/minimal.css"),
       },
       // 库产物不预摇树：保留每个模块的完整导出，交给使用方打包器按需 tree-shaking
       treeshake: false,
       // 必须 strict：否则 preserveModules 下入口 barrel 的 re-export 会被当成未使用导出摇掉
       preserveEntrySignatures: "strict",
       // 组件自身不 import 样式：使用方引入 style.css（全量）或按需样式（见 scripts/build-entries.mjs）
-      external: ["react", "react/jsx-runtime", "react-dom"],
+      // @weui-skill/core 为运行时依赖（三库共用内核），不折进产物，由使用方安装
+      external: ["react", "react/jsx-runtime", "react-dom", "@weui-skill/core"],
       output: {
         format: "es",
         preserveModules: true,

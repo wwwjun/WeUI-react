@@ -1,11 +1,8 @@
 import { useId, type ReactNode } from "react";
 import { cx } from "../../utils";
+import { resolveFieldA11y, type FieldIds } from "@weui-skill/core";
 
-export interface FieldIds {
-  helperId: string;
-  errorId: string;
-  countId: string;
-}
+export type { FieldIds };
 
 export interface FieldProps {
   /** 关联控件的 id */
@@ -38,23 +35,15 @@ export function useFieldA11y(options: {
   const helperId = useId();
   const errorId = useId();
   const countId = useId();
-  const hasError = Boolean(options.error);
-  const describedBy = [
-    hasError && errorId,
-    !hasError && Boolean(options.helperText) && helperId,
-    options.over && countId,
-    options.extraDescribedBy,
-  ]
-    .filter(Boolean)
-    .join(" ");
-
-  return {
+  return resolveFieldA11y({
     helperId,
     errorId,
     countId,
-    invalid: hasError || options.over,
-    describedBy: describedBy || undefined,
-  };
+    hasError: Boolean(options.error),
+    hasHelperText: Boolean(options.helperText),
+    over: options.over,
+    extraDescribedBy: options.extraDescribedBy,
+  });
 }
 
 /**

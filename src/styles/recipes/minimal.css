@@ -1,0 +1,250 @@
+/*
+ * 极简主义 Minimal · 组件变量
+ * 取值来源：WeUI-skill 规范包 styles/minimal/style.md 的「组件」表与「Token」表。
+ * 与 song-aesthetic 同一组变量名（组件 CSS 主题无关），只换取值：
+ * 结构即装饰——0 圆角、无阴影、黑白灰 + 单一状态色；字距 0.08em；动效只做颜色与透明度。
+ * 颜色一律引用颜色 token，不出现字面色值。
+ */
+:root {
+  /* 控件三档：高度走 token（32/40/48）；字号沿用正文阶梯；字距 0.08em（标签、导航、按钮） */
+  --control-font-sm: var(--text-xs);
+  --control-pad-x-sm: var(--space-sm);
+  --control-icon-sm: var(--size-icon-sm);
+  --control-tracking-sm: 0.08em;
+  --control-font-md: var(--text-sm);
+  --control-pad-x-md: var(--space-md);
+  --control-icon-md: var(--size-icon-md);
+  --control-tracking-md: 0.08em;
+  --control-font-lg: var(--text-md);
+  --control-pad-x-lg: var(--space-lg);
+  --control-icon-lg: var(--size-icon-lg);
+  --control-tracking-lg: 0.08em;
+
+  /* Button：方角 1px 边；悬停只变底色，不位移 */
+  --btn-radius: var(--radius-sm);
+  --btn-ghost-color: var(--color-text-muted);
+  --btn-ghost-hover-color: var(--color-text);
+  --btn-danger-border: var(--color-danger);
+  --btn-danger-color: var(--color-danger);
+  --btn-danger-hover-bg: var(--color-danger);
+  --btn-danger-hover-border: var(--color-danger);
+  --btn-danger-hover-color: var(--color-on-action);
+
+  /* Input：方框 1px 边（不用下划线）；聚焦换 border-strong 并加焦点环 */
+  --input-underline-border: var(--color-border);
+  --input-focus-border: var(--color-border-strong);
+  --input-contained-border: var(--color-border);
+  --input-pad-x-contained: var(--space-sm);
+  --input-hover-bg: var(--color-surface-muted);
+  --input-disabled-bg: transparent;
+  --input-disabled-border: var(--color-border);
+  --input-disabled-color: var(--color-text-muted);
+  /* 标签在上 12px 大写（大写由使用方文案控制，这里只给字距） */
+  --label-tracking: 0.08em;
+  /* Form：字段间距 20 */
+  --field-gap: var(--space-md);
+
+  /* Spinner：1px 线框方环，透明度脉冲 1.1s（不旋转） */
+  --spinner-size-md: 32px;
+  --spinner-anim: ax-pulse;
+  --spinner-duration: 1100ms;
+
+  /* Link：正文内 1px 下划线 offset 0.22em；独立链接 1px 底线 */
+  --link-underline-offset: 0.22em;
+  --link-hover-color: var(--color-text);
+  --link-rule: var(--color-border-strong);
+
+  /* Checkbox / Radio：16px 方框 / 圆环，选中黑底白勾 / 6px 白点；半选 2px 白横线 */
+  --check-size: 16px;
+  --check-dot: 6px;
+  --check-mark-width: 4px;
+  --check-mark-height: 8px;
+  --check-mark-shift: -1px;
+  --check-line-width: 2px;
+  --check-border: var(--color-border-strong);
+  --check-group-gap: var(--space-md);
+  --radio-radius: var(--radius-full);
+
+  /* Switch：40×24 直角轨道，16px 方形滑钮；带文字时轨道 56、文字 10px */
+  --switch-width: 40px;
+  --switch-height: 24px;
+  --switch-knob: 16px;
+  --switch-knob-inset: 3px;
+  --switch-knob-inset-end: 3px;
+  --switch-text-width: 56px;
+  --switch-text-inset: 4px;
+  --switch-text-size: 10px;
+  --switch-radius: var(--radius-sm);
+
+  /* Tag：高 24、内边距 8、1px 边、12px 字距 0.08em；关闭按钮 16px */
+  --tag-height: 24px;
+  --tag-pad-x: var(--space-xs);
+  --tag-tracking: 0.08em;
+  --tag-close-size: 16px;
+
+  /* Divider：带文字 12px 字距 0.08em，两侧 20；竖直分隔左右 20 */
+  --divider-gap: var(--space-md);
+  --divider-tracking: 0.08em;
+  --divider-length: auto;
+
+  /* Avatar：24 / 32 / 40 圆形（唯一允许 full 圆角处）；状态圆点 8px + 外圈 2px；重叠 8、最多 4 个 */
+  --avatar-size-sm: 24px;
+  --avatar-size-md: 32px;
+  --avatar-size-lg: 40px;
+  --avatar-dot: 8px;
+  --avatar-ring: 2px;
+  --avatar-overlap: 8px;
+
+  /* Badge 计数：16px 高、偏移 8、字 12px；圆点 8px */
+  --badge-height: 16px;
+  --badge-offset: 8px;
+  --badge-dot: 8px;
+
+  /* Card：0 圆角、无投影、1px 边，内边距 20 / 32（大卡取间距档 56）；封面 16:9 */
+  --card-pad-sm: var(--space-md);
+  --card-pad-md: var(--space-lg);
+  --card-pad-lg: var(--space-xl);
+  --card-cover-ratio: 16 / 9;
+  --card-action-gap: var(--space-md);
+
+  /* Alert：1px 边 + 左侧 2px 状态线（border-medium 的用途之一）；前置 16px 图标 */
+  --alert-line: 2px;
+  --alert-icon: var(--size-icon-sm);
+  --alert-stack: var(--space-sm);
+
+  /* Empty：居中最大宽 320；通用图形 48px 线描 */
+  --empty-max: 320px;
+  --empty-icon: 48px;
+
+  /* Kbd：1px 边、0 圆角、等宽 12px */
+  --kbd-pad: var(--space-2xs);
+  /* Tabs：页签间距 32；切换只做底线位移 220ms */
+  --tabs-gap: var(--space-lg);
+
+  /* Pagination：分隔竖线 16px；跳转输入 48px 等宽 */
+  --pagination-sep: 16px;
+  --pagination-jump: 48px;
+
+  /* Steps：节点 20px 方角 */
+  --steps-node: 20px;
+
+  /* Progress：轨道与填充各 2px；环形 64px（1px 轨道环 + 1px 填充环） */
+  --progress-track: 2px;
+  --progress-ring: 64px;
+
+  /* Skeleton：块高 12 / 16，surface-muted，呼吸 1.2s */
+  --skeleton-sm: 12px;
+  --skeleton-md: 16px;
+  --skeleton-cycle: 1.2s;
+
+  /* Result：居中最大宽 480；状态标记 48px 方角线框 */
+  --result-max: 480px;
+  --result-icon: 48px;
+
+  /* Descriptions：键列宽 72；单元格内边距 8×20 */
+  --desc-label-w: 72px;
+  --desc-cell-y: var(--space-xs);
+  --desc-cell-x: var(--space-md);
+  --desc-cell-y-sm: var(--space-2xs);
+  --desc-cell-x-sm: var(--space-sm);
+
+  /* Timeline：1px 竖线 + 方角节点 8px */
+  --timeline-node: 8px;
+  /* Dropdown：面板 0 圆角、1px 边、无投影，最小宽 120 */
+  --dropdown-min: 120px;
+
+  /* Tooltip：黑底气泡最大宽 240；底部箭头 4px */
+  --tooltip-max: 240px;
+  --tooltip-arrow: 4px;
+
+  /* Popconfirm：面板最大宽 280 */
+  --popconfirm-max: 280px;
+
+  /* Select：触发器最小宽 160；标签回显高 24（同 Tag）；选中项左侧 1px 竖线 */
+  --select-min: 160px;
+  --select-tag-h: 24px;
+  --select-line: 1px;
+
+  /* Menu：导航菜单 220 宽、项高 40；选中 = 左侧 2px 黑线（border-medium 的用途之一） */
+  --menu-width: 220px;
+  --menu-line: 2px;
+
+  /* Modal：0 圆角无投影，最大宽 480；确认徽章 24px 方形 */
+  --modal-max: 480px;
+  --modal-badge: 24px;
+
+  /* Drawer：右侧 400 宽，0 圆角 1px 边 */
+  --drawer-width: 400px;
+
+  /* Notification：宽 ≤ 360；状态圆点并入标题行 8px */
+  --notification-width: 360px;
+  --notification-dot: 8px;
+  /* Rate：5 个 16–20px 线性图形，取 20 */
+  --rate-size: 20px;
+
+  /* Slider：2px 轨道，16px 方形滑钮；当前值列 48 等宽 */
+  --slider-min: 200px;
+  --slider-hit: 44px;
+  --slider-track: 2px;
+  --slider-knob: 16px;
+  --slider-value-w: 48px;
+
+  /* InputNumber：输入列 96 等宽 */
+  --input-number-w: 96px;
+
+  /* AutoComplete：输入 200；匹配段 500 字重（不用彩色高亮） */
+  --autocomplete-w: 200px;
+  /* Calendar：单元格 44（点击区底线）；事件点 4px */
+  --calendar-cell: 44px;
+  --calendar-dot: 4px;
+
+  /* DatePicker：输入 176 等宽 */
+  --datepicker-w: 176px;
+
+  /* TreeSelect / Cascader：分列面板 1px 边无投影，高 320；级联列宽 160 */
+  --treeselect-max-h: 320px;
+  --cascader-col-w: 160px;
+  --cascader-max-h: 320px;
+
+  /* Transfer：栏宽 200；列表高 280；表头 12px 大写带已选计数 */
+  --transfer-col-w: 200px;
+  --transfer-max-h: 280px;
+
+  /* Table：行高 64 / 48；无斑马纹与竖线；虚拟滚动视口 480；数字列最小宽 64 等宽 */
+  --table-row-h: 64px;
+  --table-row-h-compact: 48px;
+  --table-virtual-h: 480px;
+  --table-num-min: 64px;
+  --table-check-w: calc(var(--check-size) + var(--space-lg));
+  /* 排序指示 8×12 双箭头与表头文字同高 */
+  --table-arrow: 14px;
+
+  /* Carousel：指示点 4px；固定比例容器 16:9 */
+  --carousel-dot: 4px;
+  --carousel-ratio: 16 / 9;
+
+  /* Image：固定比例容器 16:9（防抖动） */
+  --image-ratio: 16 / 9;
+
+  /* TimePicker：输入 176；面板列宽 64；面板高 320 */
+  --timepicker-w: 176px;
+  --timepicker-col-w: 64px;
+  --timepicker-max-h: 320px;
+
+  /* BackTop：40px 方框按钮（走 control token），固定右下 24 */
+  --backtop-inset: 24px;
+
+  /* FloatButton：48px 方按钮，位于 BackTop 上方 56 */
+  --floatbutton-gap: 56px;
+
+  /* Menu：悬停/选中细节过渡 120ms（fast） */
+  --menu-motion: 120ms;
+
+  /* Switch：原生 checkbox 视觉隐藏的 1px 占位尺寸 */
+  --switch-hidden: 1px;
+
+  /* Descriptions / Grid：组件以行内样式覆盖的默认值（未覆盖时 1 列 / 继承行间距） */
+  --desc-cols: 1;
+  --desc-span: 1;
+  --row-gutter-y: var(--row-gutter);
+}

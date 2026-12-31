@@ -1,11 +1,11 @@
 /*
  * @weui-skill/react 样式入口。
  * 使用方：import "@weui-skill/react/style.css" + import "@weui-skill/react/themes/song-aesthetic.css"。
+ * 单一来源：@weui-skill/styles（scripts/sync-styles.mjs 生成，请勿手改）。
  * 组件 CSS 不写具体取值，只引用语义 token 与主题里的组件变量；视觉取值集中在主题文件。
- * 新增组件时在此登记一行；scripts/verify.mjs 会检查 components/ 下每个 CSS 都被引入。
+ * 新增组件：先在 @weui-skill/styles 登记 CSS 与 @import，再运行同步。
  */
 @import "./base.css";
-/* 共享：浮层容器样式（Tooltip / Popover / Dropdown / Select 等共用） */
 @import "../components/_floating.css";
 @import "../components/Icon/icon.css";
 @import "../components/Typography/typography.css";

@@ -217,4 +217,42 @@ describe("useModalLayer", () => {
     unmount();
     expect(document.body.style.overflow).not.toBe("hidden");
   });
+
+  it("多层同时打开：仅最上层持有焦点陷阱与 Esc，全部关闭才恢复滚动", async () => {
+    const user = userEvent.setup();
+    const outerClose = vi.fn();
+    const innerClose = vi.fn();
+    const outer = render(<Modal onClose={outerClose} />);
+    const inner = render(<Modal onClose={innerClose} />);
+
+    const dialogs = screen.getAllByRole("dialog");
+    expect(dialogs).toHaveLength(2);
+    const outerDialog = dialogs[0]!;
+    const innerDialog = dialogs[1]!;
+    // 焦点落在最上层（内层）面板内
+    expect(innerDialog).toContainElement(document.activeElement as HTMLElement);
+
+    // 焦点移到两层之外：被最上层拉回，下层挂起不抢焦点（否则两层互相 focus 会死循环）
+    const outside = document.createElement("button");
+    document.body.appendChild(outside);
+    outside.focus();
+    expect(innerDialog).toContainElement(document.activeElement as HTMLElement);
+
+    // Esc 只关闭最上层
+    await user.keyboard("{Escape}");
+    expect(innerClose).toHaveBeenCalledTimes(1);
+    expect(outerClose).not.toHaveBeenCalled();
+
+    // 关闭内层后：焦点恢复在外层内，Tab 陷阱继续生效，滚动仍锁定
+    inner.unmount();
+    expect(document.body.style.overflow).toBe("hidden");
+    expect(outerDialog).toContainElement(document.activeElement as HTMLElement);
+    await user.tab();
+    await user.tab();
+    expect(outerDialog).toContainElement(document.activeElement as HTMLElement);
+
+    outer.unmount();
+    expect(document.body.style.overflow).toBe("");
+    outside.remove();
+  });
 });

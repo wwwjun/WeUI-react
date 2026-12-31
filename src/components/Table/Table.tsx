@@ -3,25 +3,29 @@ import { cx } from "../../utils";
 import { Icon } from "../Icon/Icon";
 import { Skeleton } from "../Skeleton/Skeleton";
 import { Dropdown } from "../Dropdown/Dropdown";
+import {
+  TABLE_INDENT,
+  TABLE_ROW_HEIGHT,
+  ariaSortOf,
+  collectRowLeaves,
+  defaultColumnSettings,
+  flattenRows,
+  loadSettings,
+  nextSortState,
+  orderedColumns as resolveColumns,
+  rowCheckState,
+  saveSettings,
+  sortRows,
+  subtreeLeafKeys,
+  toggleKey,
+  toggleKeys,
+  virtualWindow,
+  type ColumnSettings,
+  type TableColumn,
+  type TableRowData,
+} from "@weui-skill/core";
 
-export interface TableColumn {
-  key: string;
-  title: string;
-  /** 数字列右对齐等宽 */
-  align?: "left" | "right";
-  /** 建议列宽（px 数字），随列设置持久化顺序仅顺序参与 */
-  width?: number;
-  /** 固定列：sticky + 渐隐遮罩 */
-  fixed?: "left" | "right";
-  /** 可排序：点击表头切换升 / 降 / 不排 */
-  sorter?: (a: Record<string, unknown>, b: Record<string, unknown>) => number;
-}
-
-export interface TableRowData {
-  key: string;
-  children?: TableRowData[];
-  [field: string]: unknown;
-}
+export type { TableColumn, TableRowData };
 
 export interface TableProps {
   columns: TableColumn[];
@@ -41,50 +45,6 @@ export interface TableProps {
   /** 列设置变更提示文案回调 */
   onSettingsChange?: (note: string) => void;
   className?: string;
-}
-
-const VIRTUAL_THRESHOLD = 100;
-const DEFAULT_ROW_H = 64;
-const COMPACT_ROW_H = 48;
-const INDENT = 24;
-
-interface FlatRow {
-  row: TableRowData;
-  depth: number;
-  hasChildren: boolean;
-  expanded: boolean;
-}
-
-/** 深度 ≤ 3 的展平（缩进 24/层，规范层级 ≤ 3） */
-function flattenRows(rows: TableRowData[], expanded: Set<string>, depth = 0, out: FlatRow[] = []): FlatRow[] {
-  if (depth > 3) return out;
-  for (const row of rows) {
-    const hasChildren = Boolean(row.children?.length);
-    out.push({ row, depth, hasChildren, expanded: hasChildren && expanded.has(row.key) });
-    if (hasChildren && expanded.has(row.key)) flattenRows(row.children!, expanded, depth + 1, out);
-  }
-  return out;
-}
-
-interface ColumnSettings {
-  order: string[];
-  hidden: string[];
-}
-
-function loadSettings(settingsKey: string, columns: TableColumn[]): ColumnSettings {
-  try {
-    const raw = localStorage.getItem(`ax-table:${settingsKey}`);
-    if (raw) {
-      const parsed = JSON.parse(raw) as Partial<ColumnSettings>;
-      const order = (parsed.order ?? []).filter((k) => columns.some((c) => c.key === k));
-      // 新增列补到末尾
-      for (const c of columns) if (!order.includes(c.key)) order.push(c.key);
-      return { order, hidden: (parsed.hidden ?? []).filter((k) => columns.some((c) => c.key === k)) };
-    }
-  } catch {
-    /* 损坏的持久化数据按无设置处理 */
-  }
-  return { order: columns.map((c) => c.key), hidden: [] };
 }
 
 /**
@@ -130,102 +90,43 @@ export function Table(props: TableProps) {
 
   // 列设置（持久化）
   const [settings, setSettings] = useState<ColumnSettings>(() =>
-    settingsKey ? loadSettings(settingsKey, columns) : { order: columns.map((c) => c.key), hidden: [] },
+    settingsKey ? loadSettings(settingsKey, columns) : defaultColumnSettings(columns),
   );
   useEffect(() => {
     if (!settingsKey) return;
-    localStorage.setItem(`ax-table:${settingsKey}`, JSON.stringify(settings));
+    saveSettings(settingsKey, settings);
   }, [settingsKey, settings]);
 
-  const orderedColumns = useMemo(() => {
-    const byKey = new Map(columns.map((c) => [c.key, c] as const));
-    return settings.order.map((k) => byKey.get(k)!).filter(Boolean).filter((c) => !settings.hidden.includes(c.key));
-  }, [columns, settings]);
-
-  const sortedRows = useMemo(() => {
-    if (!sortKey || !sortDir) return data;
-    const column = columns.find((c) => c.key === sortKey);
-    if (!column?.sorter) return data;
-    const sorted = [...data].sort(column.sorter);
-    return sortDir === "desc" ? sorted.reverse() : sorted;
-  }, [data, columns, sortKey, sortDir]);
-
+  const visibleColumns = useMemo(() => resolveColumns(columns, settings), [columns, settings]);
+  const sortedRows = useMemo(() => sortRows(data, columns, sortKey, sortDir), [data, columns, sortKey, sortDir]);
   const flatRows = useMemo(() => flattenRows(sortedRows, expanded), [sortedRows, expanded]);
 
   // 虚拟滚动：>100 行启用，行高恒定
-  const rowH = size === "lg" ? DEFAULT_ROW_H : COMPACT_ROW_H;
-  const virtual = flatRows.length > VIRTUAL_THRESHOLD;
-  const overscan = 6;
-  const start = virtual ? Math.max(0, Math.floor(scrollTop / rowH) - overscan) : 0;
-  const end = virtual ? Math.min(flatRows.length, Math.ceil((scrollTop + Math.max(viewportH, 600)) / rowH) + overscan) : flatRows.length;
+  const rowH = TABLE_ROW_HEIGHT[size];
+  const { start, end, virtual } = virtualWindow(flatRows.length, { scrollTop, viewportH, rowH });
   const visibleRows = flatRows.slice(start, end);
 
   const toggleSort = (column: TableColumn) => {
     if (!column.sorter) return;
-    if (sortKey !== column.key) {
-      setSortKey(column.key);
-      setSortDir("asc");
-    } else if (sortDir === "asc") {
-      setSortDir("desc");
-    } else {
-      setSortKey(null);
-      setSortDir(null);
-    }
+    const next = nextSortState({ key: sortKey, dir: sortDir }, column);
+    setSortKey(next.key);
+    setSortDir(next.dir);
   };
 
-  const toggleExpand = (key: string) => {
-    const next = new Set(expanded);
-    if (next.has(key)) next.delete(key);
-    else next.add(key);
-    setExpanded(next);
-  };
+  const toggleExpand = (key: string) => setExpanded((prev) => toggleKey(prev, key));
 
   /** 全选按「当前可见顶层行」的整棵子树计 */
-  const leafKeys = useMemo(() => {
-    const out: string[] = [];
-    const walk = (rows: TableRowData[]) => {
-      for (const row of rows) {
-        if (row.children?.length) walk(row.children);
-        else out.push(rowKey(row));
-      }
-    };
-    walk(sortedRows);
-    return out;
-  }, [sortedRows, rowKey]);
+  const leafKeys = useMemo(() => collectRowLeaves(sortedRows, rowKey), [sortedRows, rowKey]);
 
   const selectedLeafCount = leafKeys.filter((k) => selected.has(k)).length;
   const allSelected = leafKeys.length > 0 && selectedLeafCount === leafKeys.length;
   const someSelected = selectedLeafCount > 0 && !allSelected;
 
-  const toggleAll = () => {
-    const next = new Set(selected);
-    if (allSelected) for (const k of leafKeys) next.delete(k);
-    else for (const k of leafKeys) next.add(k);
-    setSelect(next);
-  };
+  const toggleAll = () => setSelect(toggleKeys(selected, leafKeys));
 
-  const toggleRow = (row: TableRowData) => {
-    const next = new Set(selected);
-    const subtree: string[] = [];
-    const walk = (r: TableRowData) => {
-      if (r.children?.length) r.children.forEach(walk);
-      else subtree.push(rowKey(r));
-    };
-    walk(row);
-    const allIn = subtree.every((k) => next.has(k));
-    for (const k of subtree) {
-      if (allIn) next.delete(k);
-      else next.add(k);
-    }
-    setSelect(next);
-  };
+  const toggleRow = (row: TableRowData) => setSelect(toggleKeys(selected, subtreeLeafKeys(row, rowKey)));
 
-  const ariaSort = (key: string) => {
-    if (sortKey !== key) return undefined;
-    return sortDir === "asc" ? "ascending" : "descending";
-  };
-
-  const hasFixed = orderedColumns.some((c) => c.fixed);
+  const hasFixed = visibleColumns.some((c) => c.fixed);
 
   // 固定列偏移：从表头实际盒宽逐列累加（支持任意个左/右固定列；列宽随内容与视口变化，用 ResizeObserver 重算）
   useLayoutEffect(() => {
@@ -267,7 +168,7 @@ export function Table(props: TableProps) {
     const observer = new ResizeObserver(compute);
     observer.observe(table);
     return () => observer.disconnect();
-  }, [hasFixed, orderedColumns, selectable]);
+  }, [hasFixed, visibleColumns, selectable]);
 
   const fixedStyleFor = (column: TableColumn, dir: "left" | "right") => {
     const value = fixedOffsets[dir][column.key];
@@ -345,13 +246,13 @@ export function Table(props: TableProps) {
                   />
                 </th>
               )}
-              {orderedColumns.map((column) => {
+              {visibleColumns.map((column) => {
                 return (
                   <th
                     key={column.key}
                     scope="col"
                     data-col={column.key}
-                    aria-sort={ariaSort(column.key)}
+                    aria-sort={ariaSortOf({ key: sortKey, dir: sortDir }, column.key)}
                     className={cx("ax-table__th", {
                       "ax-table__th--sortable": Boolean(column.sorter),
                       "ax-table__th--right": column.align === "right",
@@ -379,14 +280,14 @@ export function Table(props: TableProps) {
           <tbody>
             {loading ? (
               <tr>
-                <td colSpan={orderedColumns.length + (selectable ? 1 : 0)}>
+                <td colSpan={visibleColumns.length + (selectable ? 1 : 0)}>
                   <Skeleton lines={3} />
                 </td>
               </tr>
             ) : flatRows.length === 0 ? (
               // 空态保留表头
               <tr className="ax-table__empty-row">
-                <td colSpan={orderedColumns.length + (selectable ? 1 : 0)} className="ax-table__empty">
+                <td colSpan={visibleColumns.length + (selectable ? 1 : 0)} className="ax-table__empty">
                   {emptyText}
                 </td>
               </tr>
@@ -394,7 +295,7 @@ export function Table(props: TableProps) {
               <>
                 {virtual && start > 0 && (
                   <tr aria-hidden="true" style={{ height: start * rowH }}>
-                    <td colSpan={orderedColumns.length + (selectable ? 1 : 0)} />
+                    <td colSpan={visibleColumns.length + (selectable ? 1 : 0)} />
                   </tr>
                 )}
                 {visibleRows.map(({ row, depth, hasChildren, expanded: rowExpanded }) => {
@@ -410,16 +311,7 @@ export function Table(props: TableProps) {
                             <button
                               type="button"
                               role="checkbox"
-                              aria-checked={(() => {
-                                const subs: string[] = [];
-                                const walk = (r: TableRowData) => {
-                                  if (r.children?.length) r.children.forEach(walk);
-                                  else subs.push(rowKey(r));
-                                };
-                                walk(row);
-                                const n = subs.filter((k) => selected.has(k)).length;
-                                return n === 0 ? false : n === subs.length ? true : "mixed";
-                              })()}
+                              aria-checked={rowCheckState(row, selected, rowKey)}
                               aria-label={`选择 ${String(row.title ?? key)}`}
                               className="ax-table__check"
                               onClick={() => toggleRow(row)}
@@ -436,7 +328,7 @@ export function Table(props: TableProps) {
                           )}
                         </td>
                       )}
-                      {orderedColumns.map((column, colIndex) => (
+                      {visibleColumns.map((column, colIndex) => (
                         <td
                           key={column.key}
                           data-col={column.key}
@@ -449,7 +341,7 @@ export function Table(props: TableProps) {
                           style={column.fixed ? fixedStyleFor(column, column.fixed) : undefined}
                         >
                           {colIndex === 0 && (
-                            <span style={{ display: "inline-block", width: INDENT * depth }} aria-hidden="true" />
+                            <span style={{ display: "inline-block", width: TABLE_INDENT * depth }} aria-hidden="true" />
                           )}
                           {colIndex === 0 && hasChildren ? (
                             <button
@@ -472,7 +364,7 @@ export function Table(props: TableProps) {
                 })}
                 {virtual && end < flatRows.length && (
                   <tr aria-hidden="true" style={{ height: (flatRows.length - end) * rowH }}>
-                    <td colSpan={orderedColumns.length + (selectable ? 1 : 0)} />
+                    <td colSpan={visibleColumns.length + (selectable ? 1 : 0)} />
                   </tr>
                 )}
               </>

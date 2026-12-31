@@ -1,17 +1,5 @@
-/** 拼接 class 名：忽略假值，支持对象形式（键为类名，值为是否生效） */
-export function cx(
-  ...parts: Array<string | false | null | undefined | Record<string, boolean | null | undefined>>
-): string {
-  const out: string[] = [];
-  for (const part of parts) {
-    if (!part) continue;
-    if (typeof part === "string") {
-      out.push(part);
-    } else {
-      for (const [name, on] of Object.entries(part)) {
-        if (on) out.push(name);
-      }
-    }
-  }
-  return out.join(" ");
-}
+/**
+ * 实现已收敛到 @weui-skill/core（三库共用唯一实现）。
+ * 本文件仅保留 re-export，使各组件既有的 "../../utils" 相对导入与公开导出保持不变。
+ */
+export { cx } from "@weui-skill/core";

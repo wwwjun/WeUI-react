@@ -1,6 +1,7 @@
 import { useEffect, useId, useRef, useState, type InputHTMLAttributes, type ReactNode } from "react";
 import { cx } from "../../utils";
 import { Icon } from "../Icon/Icon";
+import { clampNumber, numberBounds } from "@weui-skill/core";
 
 export interface InputNumberProps
   extends Omit<InputHTMLAttributes<HTMLInputElement>, "type" | "value" | "defaultValue" | "onChange" | "step"> {
@@ -46,13 +47,7 @@ export function InputNumber(props: InputNumberProps) {
   const inputId = id ?? ownId;
   const inputRef = useRef<HTMLInputElement | null>(null);
 
-  const clamp = (next: number) => {
-    let out = next;
-    if (min !== undefined) out = Math.max(min, out);
-    if (max !== undefined) out = Math.min(max, out);
-    // 精度
-    return Number(out.toFixed(precision));
-  };
+  const clamp = (next: number) => clampNumber(next, { min, max, precision });
 
   const [inner, setInner] = useState<number | undefined>(defaultValue);
   const controlled = valueProp !== undefined;
@@ -77,8 +72,7 @@ export function InputNumber(props: InputNumberProps) {
     onChange?.(next);
   };
 
-  const atMin = current !== undefined && min !== undefined && current <= min;
-  const atMax = current !== undefined && max !== undefined && current >= max;
+  const { atMin, atMax } = numberBounds(current, min, max);
 
   // 外部值变化时同步显示（不 remount，保持焦点）
   useEffect(() => {
