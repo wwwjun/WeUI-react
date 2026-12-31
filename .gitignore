@@ -6,3 +6,6 @@ dist/
 .wbapp_*.genie
 # 由 scripts/build-themes.mjs 从 tokens/*/theme.css + recipes 生成，不手改
 src/styles/themes/*.css
+
+# 发布 prepack 改写备份（勿提交）
+.release-file-deps.json
