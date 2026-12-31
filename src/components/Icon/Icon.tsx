@@ -50,8 +50,8 @@ export type IconName =
   | "vertical-align-top"
   | "setting";
 
-/** 每个图标的绘制指令；`F` 前缀表示实心圆点（填充而非描边） */
-const PATHS: Record<IconName, string[]> = {
+/** 每个图标的绘制指令；`F` 前缀表示实心圆点（填充而非描边）。导出供测试穷举 */
+export const PATHS: Record<IconName, string[]> = {
   down: ["M6 9l6 6 6-6"],
   up: ["M6 15l6-6 6 6"],
   left: ["M15 6l-6 6 6 6"],
