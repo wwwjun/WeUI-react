@@ -1,4 +1,4 @@
-import { useEffect, useState, type ReactNode } from "react";
+import { useEffect, useRef, useState, type ReactNode } from "react";
 import { createPortal } from "react-dom";
 import { useControllableState } from "../_hooks";
 import { Icon } from "../Icon/Icon";
@@ -64,11 +64,14 @@ export function Notification(props: NotificationProps) {
   } = props;
   const [open, setOpen] = useControllableState<boolean>(openProp, defaultOpen ?? false, onOpenChange);
 
+  // 自动关闭走 close()，与手动关闭同一条回调路径（onClose 不漏发）；
+  // duration=0 不自动关闭。close 经 ref 传递，避免 effect 闭包拿到过期回调。
+  const closeRef = useRef<() => void>(() => {});
   useEffect(() => {
-    if (!open) return;
-    const timer = window.setTimeout(() => setOpen(false), duration);
+    if (!open || duration <= 0) return;
+    const timer = window.setTimeout(() => closeRef.current(), duration);
     return () => window.clearTimeout(timer);
-  }, [open, duration, setOpen]);
+  }, [open, duration]);
 
   if (!open) return null;
 
@@ -76,6 +79,7 @@ export function Notification(props: NotificationProps) {
     onClose?.();
     setOpen(false);
   };
+  closeRef.current = close;
 
   const panel = (
     <div

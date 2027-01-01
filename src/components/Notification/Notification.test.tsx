@@ -71,4 +71,22 @@ describe("Notification", () => {
     // 受控：props.open 未变，通知仍显示
     expect(screen.getByRole("status")).toBeInTheDocument();
   });
+
+  it("duration=0 不自动关闭；到点关闭触发 onClose 一次", async () => {
+    vi.useFakeTimers();
+    const onClose = vi.fn();
+    const { unmount } = render(<Notification defaultOpen title="到点通知" duration={8000} onClose={onClose} />);
+    vi.advanceTimersByTime(8000);
+    await act(async () => {});
+    expect(onClose).toHaveBeenCalledTimes(1);
+    expect(screen.queryByRole("status")).toBeNull();
+    unmount();
+
+    const onClose2 = vi.fn();
+    render(<Notification defaultOpen title="常驻通知" duration={0} onClose={onClose2} />);
+    vi.advanceTimersByTime(60_000);
+    expect(screen.getByRole("status")).toBeInTheDocument();
+    expect(onClose2).not.toHaveBeenCalled();
+    vi.useRealTimers();
+  });
 });
