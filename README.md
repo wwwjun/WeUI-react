@@ -9,15 +9,15 @@
 
 组件库配套文档站（antd 风格：介绍 / 快速上手 / 主题定制 / 组件总览 / 每个组件的实时示例与 API 表）：
 
-- **GitHub Pages**：https://wwwjun.github.io/WeUI-react/ （推送 main 后由 `.github/workflows/docs.yml` 自动构建部署，也可手动触发 workflow_dispatch）
-- WorkBuddy 内发布的镜像地址见发布记录
+- **在线地址（GitHub Pages）**：https://wwwjun.github.io/WeUI-react/ （推送 main 后由 `.github/workflows/docs.yml` 自动构建部署，也可手动触发 workflow_dispatch）
+- **WeUI 生态总览**：https://wwwjun.github.io/WeUI-skill/ （与 Vue / Svelte / Core / Styles / Skill 一页切换）
 
 ```bash
 npm run docs        # 本地开发（http://localhost:5173）
 npm run docs:build  # 构建到 docs/dist/
 ```
 
-源码在 `docs/`：`pages/` 是指南页，`content/` 是按类别组织的组件文档（`basic` / `layout` / `display` / `navigation` / `overlay` / `form` / `complex` / `misc`），演示直接引用 `src/` 组件源码实时渲染。线上地址见发布记录（`docs/dist` 静态部署）。
+源码在 `docs/`：`pages/` 是指南页，`content/` 是按类别组织的组件文档（`basic` / `layout` / `display` / `navigation` / `overlay` / `form` / `complex` / `misc`），演示直接引用 `src/` 组件源码实时渲染。线上地址见上（`docs/dist` 静态部署），也可从 WeUI 生态总览页直接切换打开。
 
 ## 安装与用法
 
